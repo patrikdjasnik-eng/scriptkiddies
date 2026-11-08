@@ -108,28 +108,60 @@ Mission objectives guide the player from initial analysis through evidence colle
 
 - Node.js **20.19+** or **22.12+**
 - npm
+- Git (only if you are cloning the repository)
 
-### Install dependencies
+### 🪟 Windows – PowerShell
 
-```bash
+Open PowerShell in the project folder (the folder containing `package.json`) and run:
+
+```powershell
+# Check Node.js and npm
+node --version
+npm --version
+
+# Install project dependencies
 npm install
-```
 
-### Start the development server
-
-```bash
+# Start the development server
 npm run dev
 ```
 
-Open the local URL printed by Vite in your browser.
+Vite prints the local address in the terminal. Open it in your browser (usually `http://localhost:5173/`).
+
+### 🐉 Kali Linux
+
+If you do not have Node.js and npm installed yet, install them first:
+
+```bash
+sudo apt update
+sudo apt install -y nodejs npm git
+```
+
+Check that your Node.js version meets the requirement above. Then, from the project directory, run:
+
+```bash
+# Install project dependencies
+npm install
+
+# Start the development server
+npm run dev
+```
+
+Open the local URL printed by Vite in your browser (usually `http://localhost:5173/`).
+
+> **Note:** The project requires Node.js **20.19+** or **22.12+**. The version supplied by a Linux distribution may be older. If `node --version` reports an older release, install a supported Node.js version before continuing.
 
 ### Create a production build
+
+On Windows PowerShell or Kali Linux:
 
 ```bash
 npm run build
 ```
 
-### Check the asset budget
+The build runs TypeScript checks, creates the production bundle in `dist/` and checks the configured asset budget.
+
+### Check the asset budget separately
 
 After creating the build:
 
