@@ -187,8 +187,8 @@ export function runSqlmap(input: string): LabToolResult {
   if (!/^(GET|POST)$/.test(method)) return fail('sqlmap: this fixture supports GET and POST only.', SQLMAP_FLAGS);
   if (method === 'GET' && values['--data']) return fail('sqlmap: --data supplies a POST body in this lab build; use --method=POST.', SQLMAP_FLAGS);
   if (method === 'POST' && !values['--data']) return fail('sqlmap: --method=POST requires --data in this lab build.', SQLMAP_FLAGS);
-  if (values['--cookie'] && !/^[^=;\\s]+=[^;]*$/.test(values['--cookie'])) return fail('sqlmap: malformed --cookie value; expected a name=value pair.', SQLMAP_FLAGS);
-  if (values['--headers'] && !values['--headers'].split(/\\r?\\n/).every(header => /^[A-Za-z0-9-]+\\s*:\\s*.+$/.test(header))) return fail('sqlmap: malformed --headers value; use one Header: value pair per line.', SQLMAP_FLAGS);
+  if (values['--cookie'] && !/^[^=;\s]+=[^;]*$/.test(values['--cookie'])) return fail('sqlmap: malformed --cookie value; expected a name=value pair.', SQLMAP_FLAGS);
+  if (values['--headers'] && !values['--headers'].split(/\r?\n/).every(header => /^[A-Za-z0-9-]+\s*:\s*.+$/.test(header))) return fail('sqlmap: malformed --headers value; use one Header: value pair per line.', SQLMAP_FLAGS);
   const injectable = parsed.hostname === 'catalog.greencart.test' && parsed.pathname === '/item' && parameter === 'id';
   if (!injectable) return ok([
     { text: 'sqlmap 1.9 · BH-LAB SIMULATED RUN', tone: 'good' },
@@ -201,7 +201,7 @@ export function runSqlmap(input: string): LabToolResult {
     { text: 'sqlmap 1.9 · BH-LAB SIMULATED RUN', tone: 'good' },
     { text: '[INFO] testing connection to the target URL (local fixture)' },
     { text: '[INFO] testing if the target URL content is stable' },
-    { text: '[INFO] testing if GET parameter "' + parameter + '" is dynamic' },
+    { text: '[INFO] testing if ' + method + ' parameter "' + parameter + '" is dynamic' },
     { text: '[INFO] heuristic (basic) test shows that parameter might be injectable' }
   ];
   if (technique.includes('B')) lines.push({ text: '[INFO] boolean-based blind test: true/false fixture differential detected', tone: 'warn' });
@@ -211,8 +211,9 @@ export function runSqlmap(input: string): LabToolResult {
   if (technique.includes('T')) lines.push({ text: '[INFO] time-based test: synthetic timing marker; no delay executed' });
   if (technique.includes('Q')) lines.push({ text: '[INFO] inline-query test: fixture recognized a nested query marker' });
   lines.push({ text: '[CRITICAL] parameter "' + parameter + '" appears injectable in the training fixture', tone: 'warn' });
-  lines.push({ text: 'Type: boolean-based blind · back-end DBMS: MySQL (fixture)' });
-  lines.push({ text: 'Title: AND boolean-based blind - WHERE or HAVING clause' });
+  const detectedType = technique.includes('B') ? 'boolean-based blind' : technique.includes('E') ? 'error-based' : technique.includes('U') ? 'UNION-based' : technique.includes('S') ? 'stacked-query marker' : technique.includes('T') ? 'time-based marker' : 'inline-query marker';
+  lines.push({ text: 'Type: ' + detectedType + ' · back-end DBMS: MySQL (fixture)' });
+  lines.push({ text: 'Fixture profile: deterministic vulnerable parameter id; --level/--risk are validated and reported, but do not change fixture payload coverage.' });
   if (flags.has('--current-db')) lines.push({ text: '[INFO] current database: greencart_training' });
   if (flags.has('--banner')) lines.push({ text: '[INFO] banner: MySQL 8.0.36 (fixture)' });
   if (flags.has('--tables') || flags.has('--columns') || flags.has('--dump')) lines.push({ text: 'Database: greencart_training · Tables: products, training_orders' });
