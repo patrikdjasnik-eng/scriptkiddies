@@ -311,26 +311,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   padding: 7px 10px;
   font: 8px 'DM Mono', monospace;
 }
-.window-system-controls {
-  position: absolute;
-  z-index: 18;
-  top: 10px;
-  right: 12px;
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px;
-  border: 1px solid #a7c7e044;
-  border-radius: 7px;
-  background: #0b1725eF;
-  box-shadow: 0 8px 22px #0006;
-}
-.window-system-controls span { max-width: 125px; overflow: hidden; color: #a9c8e3; font: 8px 'DM Mono', monospace; text-overflow: ellipsis; white-space: nowrap; padding: 0 7px; }
-.window-system-controls button {
-  width: 29px; height: 27px; border: 1px solid #7194b455; border-radius: 4px;
-  background: #1b3550; color: #e5f3ff; font: 13px 'DM Mono', monospace;
-}
-.window-system-controls button:last-child { background: #713e4a; border-color: #b66b7d88; }
 .desktop-idle-state {
   position: absolute; inset: 20% 12% auto;
   display: grid; justify-items: center; gap: 12px; padding: 30px;
