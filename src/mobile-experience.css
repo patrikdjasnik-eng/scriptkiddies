@@ -494,3 +494,15 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Mobile contract dispatch and app window controls. */
+@media (max-width: 760px) {
+  .lab-contract-row { grid-template-columns: 24px minmax(0,1fr) auto !important; }
+  .contract-client, .contract-copy, .contract-target { min-width: 0; }
+  .contract-reward { justify-content: flex-end; white-space: nowrap; }
+  .desktop-mission-widget { display: grid !important; grid-template-columns: 1fr !important; }
+  .window-system-controls { top: 7px; right: 7px; }
+  .window-system-controls span { display: none; }
+  .desktop-idle-state { position: relative; inset: auto; margin: 10px 0; }
+}
