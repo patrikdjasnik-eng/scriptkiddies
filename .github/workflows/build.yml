@@ -2,7 +2,7 @@ name: Build and asset budget
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'feature/**']
   pull_request:
     branches: [main]
 
@@ -21,5 +21,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Test deterministic lab engines
+        run: npm run test:lab
       - name: Build and enforce 10 GiB package limit
         run: npm run build
