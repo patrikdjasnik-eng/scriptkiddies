@@ -3,6 +3,7 @@ import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2,
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
 import { runNmap, runSqlmap } from './lab-tools/engines';
+import { createLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
 
@@ -528,8 +529,20 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     } else if (lower.startsWith('evidence add ')) {
       const name = command.slice(13).trim() || 'unnamed-evidence';
       if (!/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(name)) { add({ text: 'Neplatný název důkazu. Použij 1–64 znaků: písmena, čísla, tečku, pomlčku nebo podtržítko.', tone: 'error' }); return; }
+      const previousOutput = lines.slice(-12).map(line => line.text).filter(Boolean);
+      const existing = JSON.parse(localStorage.getItem('rh-lab-evidence-v1') ?? '[]') as { name?: string }[];
+      const alreadyStored = Array.isArray(existing) && existing.some(item => item?.name === name && item?.missionId === mission?.id);
+      if (!alreadyStored) {
+        createLabEvidence({
+          name,
+          missionId: mission?.id ?? null,
+          target: mission?.target ?? null,
+          command: commandHistory[commandHistory.length - 1] ?? null,
+          output: previousOutput,
+        });
+      }
       setEvidence(old => old.includes(name) ? old : [...old, name]); setReportValidated(false);
-      add({ text: 'Evidence uložen: ' + name, tone: 'good' });
+      add({ text: 'Evidence uložena do sdíleného laboratorního registru: ' + name, tone: 'good' });
       if (mission?.id === 'recon-01') mark(4);
       if (mission?.id === 'web-02' || mission?.id === 'sqli-05' || mission?.id === 'cloud-06' || mission?.id === 'api-08' || mission?.id === 'wifi-07') mark(3);
       if (mission?.id === 'ir-03') mark(3);
