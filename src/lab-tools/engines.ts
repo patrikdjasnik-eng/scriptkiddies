@@ -1,0 +1,208 @@
+export type LabToolLine = { text: string; tone?: 'good' | 'warn' | 'error' | 'muted' };
+export type LabToolResult = { lines: LabToolLine[]; exitCode: number; supported: string[] };
+
+export function tokenizeLabCommand(input: string): string[] {
+  const tokens: string[] = [];
+  let value = '';
+  let quote: '"' | "'" | null = null;
+  let escaped = false;
+  let active = false;
+  for (const char of input) {
+    if (escaped) { value += char; escaped = false; active = true; continue; }
+    if (char === '\\' && quote !== "'") { escaped = true; active = true; continue; }
+    if (quote) { if (char === quote) quote = null; else value += char; active = true; continue; }
+    if (char === '"' || char === "'") { quote = char; active = true; continue; }
+    if (/\s/.test(char)) { if (active) tokens.push(value); value = ''; active = false; continue; }
+    value += char; active = true;
+  }
+  if (escaped) value += '\\';
+  if (quote) return ['__LEX_ERROR_UNCLOSED_QUOTE__'];
+  if (active) tokens.push(value);
+  return tokens;
+}
+
+const fail = (message: string, supported: string[]): LabToolResult =>
+  ({ lines: [{ text: message, tone: 'error' }], exitCode: 2, supported });
+const ok = (lines: LabToolLine[], supported: string[]): LabToolResult =>
+  ({ lines, exitCode: 0, supported });
+
+type PortFixture = { port: number; protocol: 'tcp' | 'udp'; state: 'open' | 'closed' | 'filtered'; service: string; version?: string; reason: string };
+type HostFixture = { names: string[]; address: string; latency: string; os: string; ports: PortFixture[] };
+
+const inventory: HostFixture[] = [
+  { names: ['staging.noname-logistics.test', 'noname-logistics.test'], address: '10.20.0.24', latency: '0.012s', os: 'Linux 6.x (fixture fingerprint)', ports: [
+    { port: 22, protocol: 'tcp', state: 'open', service: 'ssh', version: 'OpenSSH 9.2', reason: 'syn-ack' },
+    { port: 53, protocol: 'udp', state: 'closed', service: 'domain', reason: 'port-unreach' },
+    { port: 80, protocol: 'tcp', state: 'open', service: 'http', version: 'nginx 1.24.0', reason: 'syn-ack' },
+    { port: 443, protocol: 'tcp', state: 'open', service: 'https', version: 'nginx 1.24.0', reason: 'syn-ack' },
+    { port: 3000, protocol: 'tcp', state: 'open', service: 'http', version: 'Node.js API (fixture)', reason: 'syn-ack' },
+    { port: 3306, protocol: 'tcp', state: 'filtered', service: 'mysql', reason: 'no-response' }
+  ]},
+  { names: ['portal.cloudnote.test'], address: '10.20.0.31', latency: '0.018s', os: 'Linux 6.x (fixture fingerprint)', ports: [
+    { port: 22, protocol: 'tcp', state: 'closed', service: 'ssh', reason: 'reset' },
+    { port: 80, protocol: 'tcp', state: 'open', service: 'http', version: 'nginx 1.24.0', reason: 'syn-ack' },
+    { port: 443, protocol: 'tcp', state: 'open', service: 'https', version: 'nginx 1.24.0', reason: 'syn-ack' }
+  ]},
+  { names: ['catalog.greencart.test'], address: '10.20.0.41', latency: '0.021s', os: 'Linux 6.x (fixture fingerprint)', ports: [
+    { port: 80, protocol: 'tcp', state: 'open', service: 'http', version: 'Caddy 2.8 (fixture)', reason: 'syn-ack' },
+    { port: 443, protocol: 'tcp', state: 'open', service: 'https', version: 'Caddy 2.8 (fixture)', reason: 'syn-ack' },
+    { port: 5432, protocol: 'tcp', state: 'filtered', service: 'postgresql', reason: 'no-response' }
+  ]}
+];
+
+const NMAP_FLAGS = ['-sS', '-sT', '-sU', '-sV', '-O', '-Pn', '-n', '-p <ports>', '-F', '--top-ports <n>', '-T0..5', '--open', '--reason', '-v', '--version-intensity 0..9', '-oN <file>', '--help', '-V'];
+
+function parsePorts(value: string): Set<number> | null {
+  const result = new Set<number>();
+  if (value === '-') { for (let p = 1; p <= 65535; p += 1) result.add(p); return result; }
+  for (const part of value.split(',')) {
+    const match = part.match(/^(\d+)(?:-(\d*))?$/);
+    if (!match) return null;
+    const first = Number(match[1]);
+    const last = match[2] === undefined ? first : (match[2] ? Number(match[2]) : 65535);
+    if (first < 1 || last > 65535 || first > last) return null;
+    for (let p = first; p <= last; p += 1) result.add(p);
+  }
+  return result;
+}
+
+export function runNmap(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('nmap: unterminated quoted argument.', NMAP_FLAGS);
+  if (!args.length || args.some(arg => ['--help', '-h', '-?'].includes(arg))) return ok([
+    { text: 'Nmap 7.99 · BH-LAB COMPATIBILITY BUILD', tone: 'good' },
+    { text: 'Usage: nmap [Scan Type(s)] [Options] {target specification}' },
+    { text: 'Scan: -sS SYN, -sT connect, -sU UDP; -sV service/version detection; -O fixture OS fingerprint.' },
+    { text: 'Ports: -p <port-ranges>, -p- (1–65535), -F, --top-ports <n>.' },
+    { text: 'Other: -Pn, -n, -T0..5, --open, --reason, -v, --version-intensity, -oN.' },
+    { text: 'Only deterministic lab inventory is queried. Unsupported options fail; no packets are sent.', tone: 'muted' }
+  ], NMAP_FLAGS);
+  if (args.includes('-V') || args.includes('--version')) return ok([{ text: 'Nmap version 7.99 (BH-LAB compatibility engine; simulated execution)', tone: 'good' }], NMAP_FLAGS);
+
+  let scan: 'tcp' | 'udp' = 'tcp';
+  let scanType = 'SYN';
+  let version = false, os = false, noDns = false, pn = false, onlyOpen = false, reason = false, verbose = false, fast = false;
+  let ports: string | null = null, top: number | null = null, timing = 3, intensity = 7, output: string | null = null, target = '';
+  const seenScan = new Set<string>();
+  for (let i = 0; i < args.length; i += 1) {
+    let arg = args[i];
+    const next = () => args[++i];
+    if (arg === '-sS' || arg === '-sT' || arg === '-sU') {
+      if (seenScan.size) return fail('nmap: only one scan technique is supported per lab run. TCP/UDP combined runs are not implemented.', NMAP_FLAGS);
+      seenScan.add(arg); scan = arg === '-sU' ? 'udp' : 'tcp'; scanType = arg === '-sS' ? 'SYN' : arg === '-sT' ? 'CONNECT' : 'UDP';
+    } else if (arg === '-sV') version = true;
+    else if (arg === '-O') os = true;
+    else if (arg === '-Pn') pn = true;
+    else if (arg === '-n') noDns = true;
+    else if (arg === '--open') onlyOpen = true;
+    else if (arg === '--reason') reason = true;
+    else if (arg === '-v' || arg === '-vv') verbose = true;
+    else if (arg === '-F') fast = true;
+    else if (arg === '-p') { ports = next() ?? ''; if (!ports) return fail('nmap: option -p requires a value, e.g. -p 22,80,443 or -p-.', NMAP_FLAGS); }
+    else if (arg.startsWith('-p') && arg.length > 2) ports = arg.slice(2);
+    else if (arg === '--top-ports') { const raw = next() ?? ''; if (!/^\d+$/.test(raw) || Number(raw) < 1 || Number(raw) > 1000) return fail('nmap: --top-ports expects an integer from 1 to 1000.', NMAP_FLAGS); top = Number(raw); }
+    else if (/^-T[0-5]$/.test(arg)) timing = Number(arg.slice(2));
+    else if (arg === '-T') { const raw = next() ?? ''; if (!/^[0-5]$/.test(raw)) return fail('nmap: -T expects a timing template from 0 to 5.', NMAP_FLAGS); timing = Number(raw); }
+    else if (arg === '--version-intensity') { const raw = next() ?? ''; if (!/^[0-9]$/.test(raw)) return fail('nmap: --version-intensity expects a value from 0 to 9.', NMAP_FLAGS); intensity = Number(raw); }
+    else if (arg === '-oN') { output = next() ?? ''; if (!output) return fail('nmap: -oN requires an output filename.', NMAP_FLAGS); }
+    else if (arg.startsWith('-')) return fail('nmap: unrecognized or unsupported option: ' + arg + '. Run nmap --help for this lab build.', NMAP_FLAGS);
+    else if (!target) target = arg;
+    else return fail('nmap: this lab build accepts one target per invocation; unexpected argument: ' + arg, NMAP_FLAGS);
+  }
+  if (!target) return fail('nmap: no target specified. Usage: nmap [options] <lab-host>.', NMAP_FLAGS);
+  if (ports && top !== null) return fail('nmap: -p and --top-ports cannot be combined in this lab build.', NMAP_FLAGS);
+  if (ports && fast) return fail('nmap: -p and -F cannot be combined in this lab build.', NMAP_FLAGS);
+  if (top !== null && fast) return fail('nmap: --top-ports and -F cannot be combined in this lab build.', NMAP_FLAGS);
+  const host = inventory.find(item => item.address === target || item.names.includes(target.toLowerCase()));
+  if (!host) return fail('Nmap: Failed to resolve "' + target + '". Target is not in the isolated lab inventory; external targets are blocked.', NMAP_FLAGS);
+  const selected = ports === null ? null : parsePorts(ports);
+  if (ports !== null && !selected) return fail('nmap: invalid port range "' + ports + '". Use comma-separated ports/ranges from 1 to 65535.', NMAP_FLAGS);
+  let rows = host.ports.filter(item => item.protocol === scan);
+  if (selected) rows = rows.filter(item => selected.has(item.port));
+  else if (top !== null) rows = rows.filter(item => item.port <= top!);
+  else if (fast) rows = rows.filter(item => [22, 80, 443, 8080].includes(item.port));
+  else rows = rows.filter(item => [22, 80, 443, 3000, 3306, 5432, 8080].includes(item.port));
+  if (onlyOpen) rows = rows.filter(item => item.state === 'open');
+  const lines: LabToolLine[] = [
+    { text: 'Starting Nmap 7.99 ( BH-LAB SIMULATED EXECUTION )', tone: 'good' },
+    { text: 'Nmap scan report for ' + (noDns ? host.address : target) + ' (' + host.address + ')' },
+    { text: 'Host is up (' + host.latency + ' simulated latency).' },
+    { text: 'PORT      STATE     SERVICE' + (version ? '       VERSION' : '') + (reason ? '       REASON' : '') }
+  ];
+  if (!rows.length) lines.push({ text: 'No ports matched the requested selection.', tone: 'warn' });
+  for (const item of rows.sort((a, b) => a.port - b.port)) lines.push({
+    text: String(item.port).padEnd(10) + (item.protocol + '/').padEnd(10) + item.state.padEnd(10) + item.service + (version ? '       ' + (item.version ?? 'unknown') : '') + (reason ? '       ' + item.reason : '')
+  });
+  if (os) lines.push({ text: 'OS details: ' + host.os, tone: 'muted' });
+  if (verbose) lines.push({ text: 'Scan technique: ' + scanType + ' · timing template: T' + timing + ' · version intensity: ' + intensity, tone: 'muted' });
+  if (pn) lines.push({ text: 'Host discovery skipped (-Pn); target availability assumed.', tone: 'muted' });
+  lines.push({ text: 'Nmap done: 1 IP address (1 host up) scanned in 0.42 seconds (simulated).', tone: 'good' });
+  if (output) lines.push({ text: 'Output file requested: ' + output + ' (not written: workspace integration is pending).', tone: 'warn' });
+  lines.push({ text: 'SIMULATION: observations came from deterministic lab fixtures; no packets were sent.', tone: 'muted' });
+  return ok(lines, NMAP_FLAGS);
+}
+
+const SQLMAP_FLAGS = ['-u/--url', '-p', '--data', '--method', '--cookie', '--headers', '--level', '--risk', '--technique', '--dbms', '--batch', '--current-db', '--banner', '--tables', '--columns', '--dump'];
+
+export function runSqlmap(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('sqlmap: unterminated quoted argument.', SQLMAP_FLAGS);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: 'sqlmap 1.9 · BH-LAB COMPATIBILITY BUILD', tone: 'good' },
+    { text: 'Usage: sqlmap -u URL [options]' },
+    { text: 'Request: -u/--url, -p, --data, --method, --cookie, --headers.' },
+    { text: 'Detection: --level 1..5, --risk 1..3, --technique B/E/U/S/T/Q, --dbms.' },
+    { text: 'Enumeration: --current-db, --banner, --tables, --columns, --dump; --batch.' },
+    { text: 'Only synthetic catalog fixtures are available. No external HTTP or database requests are made.', tone: 'muted' }
+  ], SQLMAP_FLAGS);
+  const valueOptions = new Set(['-u', '--url', '-p', '--data', '--method', '--cookie', '--headers', '--level', '--risk', '--technique', '--dbms']);
+  const boolOptions = new Set(['--batch', '--current-db', '--banner', '--tables', '--columns', '--dump']);
+  const values: Record<string, string> = {};
+  const flags = new Set<string>();
+  for (let i = 0; i < args.length; i += 1) {
+    const [key, inline] = args[i].includes('=') ? [args[i].slice(0, args[i].indexOf('=')), args[i].slice(args[i].indexOf('=') + 1)] : [args[i], undefined];
+    if (valueOptions.has(key)) {
+      const value = inline ?? args[++i];
+      if (!value || value.startsWith('-')) return fail('sqlmap: option ' + key + ' requires a value.', SQLMAP_FLAGS);
+      values[key] = value;
+    } else if (boolOptions.has(key) && inline === undefined) flags.add(key);
+    else return fail('sqlmap: unrecognized or unsupported option: ' + args[i] + '. Run sqlmap --help for this lab build.', SQLMAP_FLAGS);
+  }
+  const url = values['-u'] ?? values['--url'];
+  if (!url) return fail('sqlmap: missing target URL. Use -u "https://catalog.greencart.test/item?id=1".', SQLMAP_FLAGS);
+  let parsed: URL;
+  try { parsed = new URL(url); } catch { return fail('sqlmap: invalid URL: ' + url, SQLMAP_FLAGS); }
+  if (!['catalog.greencart.test', 'staging.noname-logistics.test'].includes(parsed.hostname)) return fail('sqlmap: target is outside the lab allowlist. External targets are blocked.', SQLMAP_FLAGS);
+  if (parsed.hostname === 'catalog.greencart.test' && parsed.pathname !== '/item') return fail('sqlmap: the catalog fixture exposes only /item.', SQLMAP_FLAGS);
+  const postParams = new URLSearchParams(values['--data'] ?? '');
+  const parameter = values['-p'] ?? [...new URLSearchParams(parsed.search).keys()][0] ?? [...postParams.keys()][0];
+  if (!parameter || (!new URLSearchParams(parsed.search).has(parameter) && !postParams.has(parameter))) return fail('sqlmap: parameter "' + (parameter ?? '') + '" was not found in URL query or POST data.', SQLMAP_FLAGS);
+  const level = Number(values['--level'] ?? '1'), risk = Number(values['--risk'] ?? '1');
+  if (!Number.isInteger(level) || level < 1 || level > 5) return fail('sqlmap: --level must be an integer from 1 to 5.', SQLMAP_FLAGS);
+  if (!Number.isInteger(risk) || risk < 1 || risk > 3) return fail('sqlmap: --risk must be an integer from 1 to 3.', SQLMAP_FLAGS);
+  const technique = values['--technique'] ?? 'BEUSTQ';
+  if (!/^[BEUSTQ]+$/.test(technique)) return fail('sqlmap: --technique accepts a combination of B, E, U, S, T and Q.', SQLMAP_FLAGS);
+  if (values['--dbms'] && !/^(mysql|postgresql|sqlite)$/i.test(values['--dbms'])) return fail('sqlmap: unsupported fixture DBMS. Choose MySQL, PostgreSQL or SQLite.', SQLMAP_FLAGS);
+  if (values['--method'] && !/^(GET|POST)$/i.test(values['--method'])) return fail('sqlmap: this fixture supports GET and POST only.', SQLMAP_FLAGS);
+  const lines: LabToolLine[] = [
+    { text: 'sqlmap 1.9 · BH-LAB SIMULATED RUN', tone: 'good' },
+    { text: '[INFO] testing connection to the target URL (local fixture)' },
+    { text: '[INFO] testing if the target URL content is stable' },
+    { text: '[INFO] testing if GET parameter "' + parameter + '" is dynamic' },
+    { text: '[INFO] heuristic (basic) test shows that parameter might be injectable' }
+  ];
+  if (technique.includes('B')) lines.push({ text: '[INFO] boolean-based blind test: true/false fixture differential detected', tone: 'warn' });
+  if (technique.includes('E')) lines.push({ text: '[INFO] error-based test: controlled database error signature available' });
+  if (technique.includes('T')) lines.push({ text: '[INFO] time-based test: synthetic timing marker; no delay executed' });
+  lines.push({ text: '[CRITICAL] parameter "' + parameter + '" appears injectable in the training fixture', tone: 'warn' });
+  lines.push({ text: 'Type: boolean-based blind · back-end DBMS: MySQL (fixture)' });
+  lines.push({ text: 'Title: AND boolean-based blind - WHERE or HAVING clause' });
+  if (flags.has('--current-db')) lines.push({ text: '[INFO] current database: greencart_training' });
+  if (flags.has('--banner')) lines.push({ text: '[INFO] banner: MySQL 8.0.36 (fixture)' });
+  if (flags.has('--tables') || flags.has('--columns') || flags.has('--dump')) lines.push({ text: 'Database: greencart_training · Tables: products, training_orders' });
+  if (flags.has('--columns') || flags.has('--dump')) lines.push({ text: 'Table: training_orders · Columns: order_id, owner_alias, item_code, status' });
+  if (flags.has('--dump')) lines.push({ text: 'Synthetic rows: 2 · no real personal data · training fixtures only', tone: 'muted' });
+  lines.push({ text: 'Options: level=' + level + ' · risk=' + risk + ' · technique=' + technique + ' · batch=' + flags.has('--batch') });
+  lines.push({ text: 'SIMULATION: local fixture responses only; no external request or real database query was executed.', tone: 'muted' });
+  return ok(lines, SQLMAP_FLAGS);
+}
