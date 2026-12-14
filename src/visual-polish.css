@@ -407,3 +407,14 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .lab-online { border-left: 0 !important; border-top: 1px solid #6d8ba755 !important; padding: 10px 0 0 !important; min-width: 0; }
   .lab-coach { border-left: 0 !important; border-top: 1px solid #6d8ba755 !important; padding: 14px 0 0 !important; }
 }
+
+
+.window-actions { display: flex; align-items: center; gap: 5px; margin-left: 8px; }
+.window-actions button {
+  width: 25px; height: 23px; display: grid; place-items: center;
+  border: 1px solid #a7c7e044 !important; border-radius: 4px !important;
+  background: #ffffff12 !important; color: #e8f4ff !important;
+  font: 12px 'DM Mono', monospace;
+}
+.window-actions button:last-child { background: #713e4a !important; border-color: #b66b7d88 !important; }
+.desktop-idle-state { pointer-events: auto; }
