@@ -1,0 +1,223 @@
+/* RabbitOS visual refinement — blue XFCE-inspired operator workstation */
+:root {
+  --rh-blue-50: #eaf5ff;
+  --rh-blue-100: #cfe7fb;
+  --rh-blue-300: #83b9e8;
+  --rh-blue-500: #397db7;
+  --rh-blue-700: #244e73;
+  --rh-ink-950: #09111b;
+  --rh-ink-900: #101b29;
+  --rh-ink-850: #152337;
+  --rh-ink-800: #1a2b40;
+  --rh-border: rgba(157, 190, 222, .22);
+}
+.laptop-lab { color: #e6f0fb; }
+.lab-intro {
+  position: relative; overflow: hidden; isolation: isolate;
+  padding: 26px 30px; border: 1px solid var(--rh-border); border-radius: 12px;
+  background: radial-gradient(ellipse at 92% 10%, #397db733, transparent 38%),
+    linear-gradient(120deg, #17283b 0%, #101b2a 62%, #14283d 100%);
+  box-shadow: 0 18px 48px #02081255;
+}
+.lab-intro::after {
+  content: ""; position: absolute; z-index: -1; width: 250px; height: 250px;
+  right: 7%; top: -150px; border: 1px solid #8bc5f222; border-radius: 50%;
+  box-shadow: 0 0 0 22px #8bc5f20a, 0 0 0 48px #8bc5f208, 0 0 0 78px #8bc5f206;
+}
+.lab-kicker { color: #9dcafa; letter-spacing: 1.7px; }
+.lab-intro h2 { color: #f3f8ff; font-size: clamp(22px, 2.8vw, 32px); letter-spacing: -.8px; }
+.lab-intro p { max-width: 720px; color: #b7c9dc; line-height: 1.8; }
+.lab-online {
+  position: relative; z-index: 1; padding: 13px 15px; border: 1px solid #78b8ed44;
+  border-radius: 8px; background: #0c1928a8; box-shadow: inset 0 1px #ffffff0b;
+}
+.lab-online i { box-shadow: 0 0 12px #65d69a; }
+.career-switch-inline {
+  border: 1px solid #83b9e855 !important; border-radius: 5px !important;
+  background: #244e733d !important; color: #c5e3ff !important;
+  padding: 7px 10px !important; transition: .18s ease;
+}
+.career-switch-inline:hover { background: #397db766 !important; border-color: #9acfff !important; }
+.career-path-context {
+  border: 1px solid #78b8ed33; border-left: 3px solid #79b9ed;
+  border-radius: 7px; background: linear-gradient(90deg, #1d3853, #142337);
+  color: #c1d9f0; padding: 13px 16px; margin: 14px 0;
+  font: 10px/1.7 'DM Mono', monospace; letter-spacing: .25px;
+}
+.lab-mission-select { gap: 14px; }
+.lab-mission-card {
+  position: relative; isolation: isolate; overflow: hidden; min-height: 205px;
+  padding: 20px 21px; border: 1px solid #46627f; border-radius: 10px;
+  background: linear-gradient(145deg, #20354c 0%, #17283b 58%, #142236 100%);
+  color: #eaf4ff; text-align: left; box-shadow: 0 8px 24px #02081244;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease;
+}
+.lab-mission-card::before {
+  content: ""; position: absolute; z-index: -1; inset: 0 auto 0 0; width: 3px;
+  background: linear-gradient(#9bd2ff, #397db7); opacity: .7;
+}
+.lab-mission-card::after {
+  content: ""; position: absolute; z-index: -1; width: 180px; height: 180px;
+  right: -100px; bottom: -115px; border: 1px solid #8bc5f222; border-radius: 50%;
+  box-shadow: 0 0 0 20px #8bc5f208, 0 0 0 42px #8bc5f206;
+}
+.lab-mission-card:hover {
+  transform: translateY(-4px); border-color: #9bcfff;
+  box-shadow: 0 16px 34px #02081288, 0 0 0 1px #8bc5f222;
+}
+.lab-mission-number { color: #91c8f6; font: 9px 'DM Mono', monospace; letter-spacing: 1.3px; }
+.lab-mission-card h3 { color: #f5f9ff; font-size: 17px; letter-spacing: -.25px; }
+.lab-mission-card p { color: #b4c7da; line-height: 1.7; }
+.lab-mission-card>div { border-top: 1px solid #9dbbd51f; padding-top: 12px; }
+.lab-mission-card>div span { color: #8fa9c1; }
+.lab-mission-card>div b { color: #a9d8ff; }
+.laptop-shell {
+  border: 1px solid #6f8eae; border-radius: 16px 16px 10px 10px;
+  padding: 12px 12px 0; background: linear-gradient(145deg, #34465b, #172638 55%, #263b52);
+  box-shadow: 0 28px 70px #02081299, inset 0 1px #ffffff30;
+}
+.laptop-bezel {
+  border: 1px solid #080f18; border-radius: 9px 9px 4px 4px;
+  padding: 13px 8px 8px; background: linear-gradient(145deg, #0b111a, #172436);
+  box-shadow: inset 0 1px #ffffff12, 0 2px 7px #0008;
+}
+.laptop-camera { background: #283d54; box-shadow: 0 0 0 2px #070d15; }
+.laptop-screen {
+  border: 1px solid #4d6c8c; border-radius: 5px; overflow: hidden;
+  box-shadow: 0 0 0 1px #0008, 0 0 35px #6bb8f21c;
+}
+.desktop-topbar {
+  min-height: 36px; background: linear-gradient(180deg, #294967, #1c3650);
+  border-bottom: 1px solid #6688a8; color: #e3f1ff;
+  box-shadow: 0 2px 9px #07132155;
+}
+.desktop-topbar button { transition: background .16s ease, color .16s ease; }
+.desktop-topbar button:hover { background: #ffffff19; color: white; }
+.linux-host, .linux-clock, .linux-tray { color: #d3e6f8; }
+.desktop-area {
+  background-color: #284b6b;
+  background-image: linear-gradient(135deg, #1b3854 0%, #315d83 48%, #244767 100%);
+  background-size: cover;
+}
+.desktop-area::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .16;
+  background-image: linear-gradient(#d7ecff12 1px, transparent 1px),
+    linear-gradient(90deg, #d7ecff12 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+.desktop-icons { position: relative; z-index: 1; }
+.desktop-icons>button {
+  border: 1px solid transparent; border-radius: 7px; padding: 8px 5px;
+  transition: background .16s ease, border-color .16s ease, transform .16s ease;
+}
+.desktop-icons>button:hover, .desktop-icons>button.selected {
+  background: #d8ecff22; border-color: #c2e2ff55; transform: translateY(-1px);
+}
+.linux-app-icon {
+  border: 1px solid #b8d9f255 !important; border-radius: 10px !important;
+  background: linear-gradient(145deg, #e1f2ff, #8cbce4) !important;
+  color: #173c5d !important; box-shadow: 0 5px 13px #06182b66;
+}
+.desktop-icons b { color: #f4f8ff; text-shadow: 0 1px 4px #071321; }
+.desktop-mission-widget {
+  border: 1px solid #a9d5fa66 !important; border-radius: 9px !important;
+  background: linear-gradient(145deg, #142a40eF, #0d1d30eF) !important;
+  box-shadow: 0 14px 32px #06132177, inset 0 1px #ffffff16;
+  backdrop-filter: blur(12px);
+}
+.desktop-mission-widget small { color: #9bcdf7; }
+.desktop-mission-widget b { color: #f1f7ff; }
+.desktop-mission-widget>span { color: #a9c2da; }
+.mission-progress { background: #334e68 !important; border-radius: 99px; overflow: hidden; }
+.mission-progress i { background: linear-gradient(90deg, #5ca2df, #a5d7ff) !important; box-shadow: 0 0 12px #70b8f5aa; }
+.desktop-window {
+  border: 1px solid #8bb5da !important; border-radius: 9px !important;
+  background: linear-gradient(145deg, #f1f6fc, #dce8f4) !important;
+  color: #1b2c40 !important; box-shadow: 0 18px 48px #06132199, 0 0 0 1px #07132144;
+  overflow: hidden;
+}
+.desktop-window-title {
+  min-height: 39px; background: linear-gradient(180deg, #315d83, #24496b) !important;
+  border-bottom: 1px solid #173b5c !important; color: #f0f7ff !important;
+  padding: 0 11px !important;
+}
+.desktop-window-title>span { color: #f0f7ff !important; }
+.desktop-window-title button {
+  border: 1px solid #b7d7f044 !important; border-radius: 4px !important;
+  background: #ffffff12 !important; color: #e8f4ff !important;
+  transition: background .15s ease;
+}
+.desktop-window-title button:hover { background: #ffffff2c !important; }
+.desktop-taskbar {
+  min-height: 46px; background: linear-gradient(180deg, #203f5d, #152d45) !important;
+  border-top: 1px solid #6f94b5 !important; box-shadow: 0 -4px 15px #07132144;
+}
+.desktop-taskbar button {
+  border: 1px solid transparent !important; border-radius: 5px !important;
+  color: #d8e9f8 !important; transition: background .15s ease, border-color .15s ease;
+}
+.desktop-taskbar button:hover, .desktop-taskbar button.active {
+  background: #80b8e333 !important; border-color: #8fc9f466 !important; color: white !important;
+}
+.task-start { background: #397db7 !important; }
+.task-clock { color: #a9c8e3 !important; }
+.laptop-hinge { background: linear-gradient(180deg, #0c1520, #637b92, #1b2b3d) !important; }
+.laptop-base {
+  background: linear-gradient(180deg, #60758b, #273c53 42%, #172638) !important;
+  border: 1px solid #829bb3; border-top: 1px solid #9db1c5;
+  box-shadow: 0 20px 38px #02081277, inset 0 1px #ffffff44;
+}
+.laptop-trackpad { border: 1px solid #a8bdd155 !important; background: #17283a !important; }
+.lab-below { gap: 14px; }
+.lab-objectives, .lab-coach {
+  border: 1px solid #45617d !important; border-radius: 9px !important;
+  background: linear-gradient(145deg, #1c2e43, #132235) !important;
+  box-shadow: 0 10px 28px #02081255;
+}
+.lab-objectives>div:first-child { border-bottom-color: #8fb8da33 !important; }
+.lab-objectives>div:first-child b, .lab-coach>div { color: #c4e3ff !important; }
+.lab-objectives>div { color: #b4c7da; }
+.lab-objectives>div.done { color: #8ee0b2 !important; }
+.lab-coach p { color: #b5c8dc !important; line-height: 1.75; }
+.lab-coach small { color: #8fbce3 !important; }
+.lab-disclaimer {
+  border: 1px solid #6ca8d344; border-radius: 7px;
+  background: #16314b; color: #c1ddf5 !important;
+  padding: 11px 14px;
+}
+.lab-notice {
+  border: 1px solid #8fc9f4; border-radius: 8px;
+  background: #183b5b; color: #edf7ff; box-shadow: 0 12px 32px #02081288;
+}
+.rabbit-start-menu {
+  border: 1px solid #8eb6d9 !important; border-radius: 10px !important;
+  background: #15283d !important; box-shadow: 0 24px 70px #020812cc !important;
+  color: #e5f1fc !important; overflow: hidden;
+}
+.rabbit-start-menu>header, .rabbit-start-menu>footer {
+  background: #1c3650 !important; border-color: #476783 !important;
+}
+.rabbit-start-menu nav button, .rabbit-menu-shortcuts button {
+  border-radius: 5px; color: #c7d9e9 !important;
+}
+.rabbit-start-menu nav button:hover, .rabbit-menu-shortcuts button:hover {
+  background: #397db755 !important; color: white !important;
+}
+.rabbit-menu-backdrop { background: #030b15aa !important; backdrop-filter: blur(2px); }
+button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+  outline: 2px solid #91cfff !important; outline-offset: 2px;
+}
+@media (max-width: 760px) {
+  .lab-intro { padding: 19px 17px; }
+  .lab-online { width: 100%; }
+  .lab-mission-card { min-height: 0; padding: 17px; }
+  .laptop-shell { padding: 7px 7px 0; border-radius: 10px 10px 6px 6px; }
+  .laptop-bezel { padding: 10px 5px 5px; }
+  .desktop-window-title { gap: 6px; }
+  .desktop-window-title>span:last-child { font-size: 8px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-mission-card, .desktop-icons>button, .desktop-taskbar button,
+  .career-switch-inline { transition: none !important; }
+  .lab-mission-card:hover, .desktop-icons>button:hover { transform: none; }
+}
