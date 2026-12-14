@@ -216,6 +216,7 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     try { const saved = JSON.parse(localStorage.getItem('bh-lab-progress') ?? '{}'); return Array.isArray(saved.submitted) ? saved.submitted.filter((id: unknown): id is string => typeof id === 'string' && missions.some(mission => mission.id === id)) : []; } catch { return []; }
   });
   const [showBeginnerTips, setShowBeginnerTips] = useState(true);
+  useEffect(() => { try { localStorage.setItem('bh-lab-progress', JSON.stringify({ earnedXp, submitted })); } catch { /* Progress remains available for this session. */ } }, [earnedXp, submitted]);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedArticle, setSelectedArticle] = useState<(typeof internetArticles)[number] | null>(null);
   useEffect(()=>{try{localStorage.setItem('bh-workspace-files',JSON.stringify(workspaceFiles));}catch{/* Workspace remains available in memory. */}},[workspaceFiles]);
