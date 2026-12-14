@@ -1,0 +1,496 @@
+/* Android-first RabbitOS shell. Desktop presentation remains unchanged above 760px. */
+@media (max-width: 760px) {
+  :root { color-scheme: dark; }
+  html, body, #root { min-width: 320px; min-height: 100%; }
+  body { overflow-x: hidden; overscroll-behavior-x: none; }
+  button, a, input, textarea, select { touch-action: manipulation; }
+  button { -webkit-tap-highlight-color: transparent; }
+  .game-root {
+    min-height: 100svh;
+    padding-bottom: env(safe-area-inset-bottom);
+    background:
+      radial-gradient(ellipse at 85% -12%, #344c7b55, transparent 38%),
+      linear-gradient(180deg, #080b14 0%, #0a101a 48%, #080c13 100%);
+  }
+  .game-global-bar {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    min-height: 58px;
+    height: auto;
+    padding: 9px max(14px, env(safe-area-inset-left)) 9px max(14px, env(safe-area-inset-right));
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 1px solid #9bb9e51c;
+    background: #080d17eF;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 26px #0004;
+  }
+  .game-global-bar > span {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 0;
+    font: 700 10px/1.2 var(--mono);
+    letter-spacing: 1px;
+    color: #e8efff;
+  }
+  .game-global-bar > span small {
+    display: none;
+  }
+  .global-brand-mark {
+    width: 34px;
+    height: 34px;
+    flex: 0 0 34px;
+    display: grid;
+    place-items: center;
+    border: 1px solid #a78bfa70;
+    border-radius: 11px;
+    background: linear-gradient(145deg, #a78bfa24, #67e8f91a);
+    color: #d7caff;
+    box-shadow: 0 0 22px #8b5cf629, inset 0 1px #fff3;
+  }
+  .game-global-bar > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+  }
+  .game-global-bar button {
+    min-height: 38px;
+    padding: 0 10px;
+    border: 1px solid #9bb9e52b;
+    border-radius: 10px;
+    background: #111a2a;
+    color: #cbd8ef;
+    font: 700 9px var(--mono);
+    white-space: nowrap;
+  }
+  .game-global-bar button:last-child {
+    width: 38px;
+    overflow: hidden;
+    font-size: 0;
+  }
+  .game-global-bar button:last-child::after {
+    content: "⋯";
+    font-size: 20px;
+    line-height: 1;
+  }
+  .lab-intro {
+    display: grid;
+    gap: 12px;
+    padding: 22px 16px 18px;
+  }
+  .lab-kicker { font-size: 8px; letter-spacing: 1.15px; }
+  .lab-intro h2 {
+    max-width: 19ch;
+    margin: 9px 0 7px;
+    font-size: clamp(22px, 6vw, 29px);
+    line-height: 1.13;
+    letter-spacing: -.8px;
+  }
+  .lab-intro p { max-width: 58ch; font-size: 12px; line-height: 1.7; }
+  .lab-online {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1px solid #8bb9ec24;
+    border-radius: 12px;
+    background: linear-gradient(110deg, #132338, #101a2b);
+    font-size: 9px;
+    line-height: 1.8;
+    white-space: normal;
+  }
+  .career-switch-inline {
+    min-height: 36px;
+    margin-top: 7px;
+    padding: 0 11px;
+    border: 1px solid #a78bfa50;
+    border-radius: 9px;
+    background: #a78bfa14;
+    color: #d3c7ff;
+    font-size: 9px;
+  }
+  .career-path-context {
+    margin: 0 14px 12px;
+    padding: 12px;
+    border: 1px solid #9bb9e524;
+    border-radius: 12px;
+    background: #101a29;
+    color: #c4d2e8;
+    font: 9px/1.7 var(--mono);
+  }
+  .lab-mission-select {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    padding: 0 14px 24px;
+  }
+  .lab-mission-card {
+    position: relative;
+    min-height: 0;
+    padding: 16px;
+    border: 1px solid #a6bddb20;
+    border-radius: 15px;
+    background: linear-gradient(145deg, #121d2c, #0d1521 72%);
+    box-shadow: 0 12px 30px #0003, inset 0 1px #fff08;
+    text-align: left;
+  }
+  .lab-mission-card:active { transform: scale(.99); }
+  .lab-mission-number { font-size: 8px; letter-spacing: 1.1px; }
+  .lab-mission-card h3 { margin: 10px 0 7px; font-size: 16px; line-height: 1.3; }
+  .lab-mission-card p { min-height: 0; margin: 0; font-size: 11px; line-height: 1.65; color: #aab8ca; }
+  .lab-mission-card > div {
+    margin-top: 13px;
+    padding-top: 11px;
+    border-top: 1px solid #a6bddb1c;
+  }
+  .lab-mission-card > div span { font-size: 8px; }
+  .lab-mission-card > div b { font-size: 9px; }
+  .laptop-shell {
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .laptop-bezel {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .laptop-camera, .laptop-hinge, .laptop-base { display: none !important; }
+  .laptop-screen {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    aspect-ratio: auto;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  .desktop-topbar {
+    position: relative;
+    z-index: 10;
+    height: 45px;
+    min-height: 45px;
+    flex: 0 0 45px;
+    gap: 8px;
+    padding: 0 14px;
+    border-top: 1px solid #9bb9e51b;
+    border-bottom: 1px solid #9bb9e51b;
+    background: #101a29;
+    font-size: 8px;
+  }
+  .desktop-topbar button {
+    min-height: 34px;
+    padding: 0 9px;
+    border: 1px solid #9bb9e52a;
+    border-radius: 9px;
+    background: #1b2b41;
+    font-size: 8px;
+  }
+  .desktop-topbar > span:nth-child(2) { display: none; }
+  .desktop-topbar > span:nth-child(3) { margin-left: auto; font-size: 8px; }
+  .desktop-topbar .linux-tray { display: none; }
+  .desktop-area {
+    position: relative;
+    inset: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    min-height: 0;
+    padding: 13px 12px 16px;
+    overflow: visible;
+    background:
+      radial-gradient(ellipse at 80% 0%, #344c7b2b, transparent 42%),
+      linear-gradient(180deg, #0d1725, #0a111c);
+  }
+  .desktop-area::before { opacity: .08; background-size: 25px 25px; }
+  .desktop-icons {
+    position: relative;
+    z-index: 2;
+    inset: auto;
+    display: flex;
+    gap: 8px;
+    width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    padding: 1px 1px 7px;
+    scrollbar-width: none;
+  }
+  .desktop-icons::-webkit-scrollbar { display: none; }
+  .desktop-icons button {
+    width: 76px;
+    min-width: 76px;
+    min-height: 76px;
+    padding: 8px 5px;
+    border: 1px solid #a7c3e51c;
+    border-radius: 13px;
+    background: linear-gradient(145deg, #182940, #101b2b);
+    text-shadow: none;
+    gap: 7px;
+  }
+  .desktop-icons button.selected {
+    border-color: #9c8bff88;
+    background: linear-gradient(145deg, #2b2851, #17253a);
+    box-shadow: 0 0 18px #8b5cf626, inset 0 1px #fff2;
+  }
+  .desktop-icons button > span {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 10px !important;
+    font-size: 17px;
+  }
+  .desktop-icons button b { font: 8px/1.2 var(--mono); color: #dbe7f8; }
+  .desktop-mission-widget {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    display: grid;
+    gap: 6px;
+    padding: 13px 14px;
+    border: 1px solid #9bb9e52b !important;
+    border-radius: 14px !important;
+    background: linear-gradient(120deg, #172a42, #121d30) !important;
+    box-shadow: 0 12px 28px #0003, inset 0 1px #fff1;
+    backdrop-filter: blur(12px);
+  }
+  .desktop-mission-widget small { font-size: 8px; letter-spacing: 1px; }
+  .desktop-mission-widget > b { font-size: 13px; line-height: 1.35; }
+  .desktop-mission-widget > span { font-size: 9px; }
+  .mission-progress { height: 5px; margin-top: 3px; border-radius: 99px; }
+  .desktop-window,
+  .editor-window, .browser-window, .vscode-window, .docker-window,
+  .notes-window, .shop-window, .internet-window, .bounty-window,
+  .toolkit-window, .help-window, .monitor-window, .knowledge-window,
+  .file-manager-window {
+    position: relative !important;
+    inset: auto !important;
+    z-index: 3;
+    display: flex;
+    flex-direction: column;
+    width: 100% !important;
+    height: min(72svh, 760px) !important;
+    min-height: 440px !important;
+    max-height: none !important;
+    margin: 0;
+    border: 1px solid #8eacd52c !important;
+    border-radius: 15px !important;
+    background: linear-gradient(145deg, #142236, #0d1725) !important;
+    color: #e7effc !important;
+    box-shadow: 0 18px 42px #0005, inset 0 1px #fff1 !important;
+    overflow: hidden;
+  }
+  .desktop-window-title {
+    position: relative;
+    min-height: 49px;
+    height: auto;
+    flex: 0 0 auto;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 11px !important;
+    border-bottom: 1px solid #9bb9e522 !important;
+    background: linear-gradient(100deg, #203b5b, #172a42) !important;
+    color: #f0f5ff !important;
+    font: 9px/1.3 var(--mono);
+  }
+  .desktop-window-title > span { min-width: 0; gap: 7px; color: #f0f5ff !important; }
+  .desktop-window-title > span:first-child { overflow-wrap: anywhere; }
+  .desktop-window-title > span:last-child { font-size: 7px; }
+  .desktop-window-title button {
+    min-width: 36px;
+    min-height: 34px;
+    padding: 0 8px !important;
+    border-radius: 8px !important;
+    font-size: 8px;
+  }
+  .powershell-output {
+    min-height: 0;
+    flex: 1 1 auto;
+    padding: 13px;
+    font-size: 11px;
+    line-height: 1.75;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+  .powershell-input {
+    min-height: 55px;
+    flex: 0 0 auto;
+    gap: 7px;
+    padding: 6px 9px;
+    padding-bottom: max(6px, env(safe-area-inset-bottom));
+  }
+  .powershell-input > span { font-size: 9px; }
+  .powershell-input input {
+    min-height: 42px;
+    font-size: 16px;
+    line-height: 1.3;
+  }
+  .powershell-input button {
+    width: 42px;
+    height: 42px;
+    border: 1px solid #a7d6ff3d;
+    border-radius: 11px;
+    background: #7bb7ee1a;
+  }
+  .desktop-taskbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 30;
+    height: auto;
+    min-height: 62px;
+    flex: 0 0 auto;
+    gap: 6px;
+    overflow-x: auto;
+    padding: 8px max(10px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right));
+    border-top: 1px solid #a9c7eb2b !important;
+    background: #0c1625f2 !important;
+    box-shadow: 0 -12px 28px #0004;
+    backdrop-filter: blur(18px);
+    scrollbar-width: none;
+  }
+  .desktop-taskbar::-webkit-scrollbar { display: none; }
+  .desktop-taskbar button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+    justify-content: center;
+    padding: 0;
+    border: 1px solid transparent !important;
+    border-radius: 12px !important;
+    background: transparent;
+    color: #a9bdd9 !important;
+  }
+  .desktop-taskbar button.active {
+    border-color: #a78bfa6b !important;
+    background: #a78bfa1c !important;
+    color: #d6caff !important;
+  }
+  .desktop-taskbar button:not(.task-start) span { display: none; }
+  .desktop-taskbar .task-start { background: #7658ca2b !important; }
+  .task-clock { display: none; }
+  .lab-below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 11px;
+    margin: 12px 13px 0;
+  }
+  .lab-objectives, .lab-coach {
+    padding: 15px;
+    border: 1px solid #9bb9e52b !important;
+    border-radius: 14px !important;
+    background: linear-gradient(145deg, #15253a, #101b2b) !important;
+    box-shadow: 0 12px 28px #0003;
+  }
+  .lab-objectives > div:first-child b, .lab-coach > div { font-size: 9px; }
+  .lab-objectives > div:first-child span { font-size: 8px; }
+  .lab-objectives > div:not(:first-child) { gap: 10px; padding: 9px 0; font-size: 11px; line-height: 1.55; }
+  .lab-coach p { font-size: 11px; line-height: 1.7; }
+  .lab-coach > small { font-size: 8px; line-height: 1.5; }
+  .lab-notice {
+    margin: 12px 13px 0;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 10px;
+    line-height: 1.5;
+  }
+  .lab-notice button { min-width: 32px; min-height: 32px; }
+  .lab-disclaimer {
+    align-items: flex-start;
+    margin: 12px 13px 22px;
+    padding: 12px;
+    border-radius: 12px;
+    font-size: 8px;
+    line-height: 1.6;
+  }
+  .rabbit-start-menu {
+    position: fixed !important;
+    inset: auto 10px max(76px, calc(env(safe-area-inset-bottom) + 72px)) 10px !important;
+    z-index: 80 !important;
+    width: auto !important;
+    max-height: min(70svh, 620px);
+    overflow: auto;
+    border-radius: 18px !important;
+  }
+  .rabbit-menu-backdrop { position: fixed !important; inset: 0 !important; z-index: 70 !important; }
+  .rabbit-menu-body { grid-template-columns: 1fr !important; }
+  .rabbit-menu-body nav button, .rabbit-menu-shortcuts button {
+    min-height: 42px;
+    border-radius: 9px;
+  }
+  .editor-window textarea, .notes-window textarea, .vscode-layout textarea {
+    min-height: 230px;
+    font-size: 14px !important;
+    line-height: 1.55;
+  }
+  .vscode-layout { display: flex !important; flex-direction: column !important; min-height: 0; overflow: auto; }
+  .vscode-layout aside { width: 100% !important; max-height: 150px; overflow: auto; }
+  .vscode-layout section { min-height: 250px; }
+  .vscode-layout input, .bounty-register input, .browser-address input,
+  .search-home input, .shop-toolbar input, .docker-toolbar select {
+    min-height: 42px;
+    font-size: 16px !important;
+  }
+  .browser-address { gap: 6px; padding: 9px; }
+  .browser-address input { min-width: 0; }
+  .browser-address button, .shop-checkout button, .toolkit-cards button,
+  .help-steps button, .bounty-register button {
+    min-height: 42px;
+    border-radius: 9px;
+  }
+  .shop-products, .toolkit-cards { grid-template-columns: minmax(0, 1fr) !important; }
+  .shop-categories { overflow-x: auto; flex-wrap: nowrap !important; }
+  .shop-categories button { min-height: 38px; white-space: nowrap; }
+  .shop-product { min-width: 0; }
+  .search-home form { display: flex; flex-wrap: wrap; }
+  .search-home form input { min-width: 0; flex: 1 1 100%; }
+  .search-results, .bounty-scroll, .toolkit-scroll, .help-scroll,
+  .shop-scroll, .file-manager-list, .knowledge-window {
+    min-height: 0;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .docker-container { flex-wrap: wrap; gap: 9px; }
+  .docker-container > div { min-width: 0; flex: 1 1 100%; }
+  .lab-mission-card, .desktop-icons button, .desktop-taskbar button { transition-duration: .15s; }
+  input, textarea, select { scroll-margin-bottom: 100px; }
+}
+@media (max-width: 390px) {
+  .game-global-bar { padding-left: 10px; padding-right: 10px; }
+  .game-global-bar > span { font-size: 9px; letter-spacing: .7px; }
+  .game-global-bar button { min-height: 36px; padding: 0 8px; }
+  .desktop-window, .editor-window, .browser-window, .vscode-window,
+  .docker-window, .notes-window, .shop-window, .internet-window,
+  .bounty-window, .toolkit-window, .help-window, .monitor-window,
+  .knowledge-window, .file-manager-window { min-height: 410px !important; }
+  .desktop-window-title { padding-left: 9px !important; padding-right: 9px !important; }
+}
+@media (max-width: 760px) and (orientation: landscape) {
+  .lab-intro { padding-top: 14px; }
+  .desktop-window, .editor-window, .browser-window, .vscode-window,
+  .docker-window, .notes-window, .shop-window, .internet-window,
+  .bounty-window, .toolkit-window, .help-window, .monitor-window,
+  .knowledge-window, .file-manager-window { height: 78svh !important; min-height: 360px !important; }
+  .desktop-icons button { min-height: 62px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .game-root *, .game-root *::before, .game-root *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
