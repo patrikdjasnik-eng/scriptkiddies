@@ -33,6 +33,7 @@ const post = runSqlmap('sqlmap -u "https://catalog.greencart.test/item" --method
 assert.equal(post.exitCode, 0);
 assert.match(output(post), /POST/);
 assert.match(output(post), /error-based/);
+assert.equal(runSqlmap('sqlmap -u "https://catalog.greencart.test/item?id=1" --method=POST --data="category=books" -p id').exitCode, 2);
 assert.equal(runSqlmap('sqlmap -u "https://catalog.greencart.test/item?id=1" --cookie=invalid').exitCode, 2);
 assert.equal(runSqlmap('sqlmap -u "https://catalog.greencart.test/item?id=1" --dbms=postgresql').exitCode, 2);
 assert.equal(runSqlmap('sqlmap -u "https://example.com/item?id=1"').exitCode, 2);
