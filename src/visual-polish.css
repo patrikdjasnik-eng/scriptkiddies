@@ -363,3 +363,47 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
   .window-system-controls span { display: none; }
   .desktop-idle-state { position: relative; inset: auto; margin: 12px 0; padding: 24px 12px; }
 }
+
+
+/* The mission briefing is part of the game world, not a landing-page hero card. */
+.lab-intro {
+  display: flex !important;
+  align-items: center;
+  justify-content: space-between;
+  gap: 28px;
+  padding: 18px 0 20px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #6d8ba755 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.lab-intro::after { display: none; }
+.lab-intro h2 { margin: 9px 0 5px !important; font-size: clamp(20px,2.4vw,28px) !important; }
+.lab-intro p { margin: 0; max-width: 640px; }
+.lab-online {
+  min-width: 205px;
+  border: 0 !important;
+  border-left: 1px solid #6d8ba777 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 8px 0 8px 18px !important;
+}
+.lab-objectives, .lab-coach {
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+.lab-below {
+  border-top: 1px solid #6d8ba755;
+  padding-top: 13px;
+}
+.lab-objectives>div:first-child { border-bottom: 1px solid #6d8ba755 !important; }
+.lab-coach { border-left: 1px solid #6d8ba755 !important; padding-left: 20px !important; }
+@media (max-width: 760px) {
+  .lab-intro { display: grid !important; gap: 9px; padding: 14px 0 !important; }
+  .lab-online { border-left: 0 !important; border-top: 1px solid #6d8ba755 !important; padding: 10px 0 0 !important; min-width: 0; }
+  .lab-coach { border-left: 0 !important; border-top: 1px solid #6d8ba755 !important; padding: 14px 0 0 !important; }
+}
