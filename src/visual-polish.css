@@ -418,3 +418,24 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-
 }
 .window-actions button:last-child { background: #713e4a !important; border-color: #b66b7d88 !important; }
 .desktop-idle-state { pointer-events: auto; }
+
+
+/* Desktop geometry: a compact mission HUD sits above the active application window. */
+@media (min-width: 761px) {
+  .desktop-mission-widget {
+    position: absolute !important;
+    top: 12px !important;
+    left: 104px !important;
+    right: 14px !important;
+    width: auto !important;
+    max-width: none;
+    grid-template-columns: minmax(150px,.72fr) minmax(240px,1.28fr);
+  }
+  .desktop-window {
+    left: 12% !important;
+    top: 27% !important;
+    width: 76% !important;
+    height: 64% !important;
+    min-height: 280px;
+  }
+}
