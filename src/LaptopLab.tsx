@@ -264,7 +264,7 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     if(helpRequested){
       const query=tokens.length>1?tokens.slice(1).filter(token=>!/^-(?:detailed|examples|full|online)$/i.test(token)).join(' ').replace(/^["']|["']$/g,''):'';
       const wantsSearch=['apropos'].includes(first);
-      const wantsDiscovery=['get-command','which'].includes(first);
+      const wantsDiscovery=['get-command','which'].includes(first)||lower.startsWith('command -v ');
       const target=(first==='man'||first==='manual'||first==='help'||first==='get-help')?query:(wantsDiscovery||wantsSearch?'':first);
       const entries=terminalHelpEntries;
       if(wantsDiscovery||(!target&&first!=='apropos')){
