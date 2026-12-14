@@ -10,7 +10,7 @@ function Invoke-ValidationCommand {
     $timer = [System.Diagnostics.Stopwatch]::StartNew()
     Write-Host "[RUN ] $FilePath $($Arguments -join ' ')" -ForegroundColor DarkGray
     try {
-        & $FilePath @Arguments
+        & $FilePath @Arguments 2>&1 | Out-Host
         $code = $LASTEXITCODE
         $timer.Stop()
         $result = [pscustomobject]@{
