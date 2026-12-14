@@ -289,8 +289,8 @@
     margin: 0;
     border: 1px solid #8eacd52c !important;
     border-radius: 15px !important;
-    background: linear-gradient(145deg, #142236, #0d1725) !important;
-    color: #e7effc !important;
+    background: linear-gradient(145deg, #f1f6fc, #dce8f4) !important;
+    color: #1b2c40 !important;
     box-shadow: 0 18px 42px #0005, inset 0 1px #fff1 !important;
     overflow: hidden;
   }
