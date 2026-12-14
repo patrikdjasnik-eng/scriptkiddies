@@ -17,7 +17,16 @@ const adCampaigns=[
  {brand:'RABBITHOLLOW ACADEMY',title:'Skill up. Report better.',copy:'OSINT, NIS2, EU AI Act a bug bounty knowledge checks. Získej herní credential.',cta:'EXPLORE COURSES',target:'academy',tag:'EDUCATION'},
  {brand:'TRACEFORGE',title:'Evidence bez chaosu',copy:'Trénink práce s důkazy, časovou osou a reprodukovatelnými reporty.',cta:'VIEW TRAINING',target:'academy',tag:'SPONSORED'}
 ];
-const initialReports=():Report[]=>{try{const raw=JSON.parse(localStorage.getItem('rh-bounty-reports')??'[]');return Array.isArray(raw)?raw:[];}catch{return [];}};
+const initialReports=():Report[]=>{
+ try{
+  const raw=JSON.parse(localStorage.getItem('rh-bounty-reports')??'[]');
+  if(!Array.isArray(raw))return [];
+  const statuses:Report['status'][]=['NEW','TRIAGED','NEEDS_INFO','ACCEPTED','DUPLICATE','RESOLVED'];
+  const severities:Severity[]=['Critical','High','Medium','Low','Informational'];
+  return raw.filter((item):item is Report=>!!item&&typeof item==='object'&&typeof item.id==='string'&&typeof item.programId==='string'&&programs.some(program=>program.id===item.programId)&&typeof item.title==='string'&&typeof item.category==='string'&&severities.includes(item.severity)&&statuses.includes(item.status)&&typeof item.impact==='string'&&typeof item.steps==='string'&&typeof item.evidence==='string'&&typeof item.created==='string')
+   .map(item=>({...item,reward:Number.isFinite(item.reward)?Math.max(0,Number(item.reward)):0}));
+ }catch{return [];}
+};
 const initialHandle=()=>{try{return localStorage.getItem('rh-bounty-handle')??'';}catch{return '';}};
 const initialJoined=()=>{try{const raw=JSON.parse(localStorage.getItem('rh-bounty-joined')??'[]');return Array.isArray(raw)?raw.filter((id):id is string=>typeof id==='string'&&programs.some(program=>program.id===id)):[];}catch{return [];}};
 export default function BountyHub({onOpenAcademy,onOpenStore,rewardBonus=0}:{onOpenAcademy:()=>void;onOpenStore:()=>void;rewardBonus?:number}){
