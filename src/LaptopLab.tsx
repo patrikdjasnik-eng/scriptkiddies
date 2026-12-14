@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
+import { runNmap, runSqlmap } from './lab-tools/engines';
 
 type AppId = 'system' | 'powershell' | 'editor' | 'vscode' | 'docker' | 'notes' | 'browser' | 'files' | 'knowledge' | 'monitor' | 'toolkit' | 'help' | 'search' | 'bounty' | 'shop';
 type Mission = { id: string; title: string; brief: string; target: string; reward: number; objectives: string[] };
@@ -375,11 +376,10 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       if (host === 'staging.noname-logistics.test' || host === 'noname-logistics.test') {
         add({ text: 'Server:  resolver.lab', tone: 'muted' }, { text: 'Name:    ' + host }, { text: 'Address: 10.20.0.24', tone: 'good' }); if (mission?.id === 'recon-01') mark(2);
       } else add({ text: '*** resolver.lab: NXDOMAIN', tone: 'warn' });
-    } else if (lower.startsWith('nmap ')) {
-      if (!lower.includes('staging.noname-logistics.test') && !lower.includes('10.20.0.24')) add({ text: 'Cíl není v inventáři této mise. Nejprve ověř DNS a rozsah.', tone: 'error' });
-      else {
-        add({ text: 'Starting Nmap 7.94 ( SIMULATED LAB BUILD )' }, { text: 'Host is up (0.012s simulated latency).' }, { text: 'PORT     STATE SERVICE  VERSION' }, { text: '22/tcp   open  ssh      OpenSSH 9.2' }, { text: '80/tcp   open  http     nginx 1.24.0' }, { text: '443/tcp  open  https    nginx 1.24.0' }, { text: '3000/tcp open  http     Node.js API (simulated)' }, { text: 'Scan complete: 1 host, 4 open ports.', tone: 'good' }); if (mission?.id === 'recon-01') mark(3);
-      }
+    } else if (lower === 'nmap' || lower.startsWith('nmap ')) {
+      const result = runNmap(command);
+      add(...result.lines);
+      if (result.exitCode === 0 && mission?.id === 'recon-01') mark(3);
     } else if (lower.startsWith('curl ')) {
       const allowedHost = ['staging.noname-logistics.test', 'portal.cloudnote.test', 'hooks.cloudnote.test', 'catalog.greencart.test', 'files.cloudnote.test'].some(host => lower.includes(host));
       const headersOnly = /(^|\s)-I(\s|$)/i.test(command);
@@ -506,8 +506,10 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       if (mission?.id === 'web-02') mark(2);
     } else if (lower.startsWith('nikto ')) {
       add({ text: 'Nikto SIMULATED web configuration review', tone: 'good' }, { text: '+ Server: nginx/1.24.0' }, { text: '+ X-Content-Type-Options header missing (training finding)', tone: 'warn' }, { text: '+ /api/docs is publicly reachable (verify business impact)', tone: 'warn' });
-    } else if (lower.startsWith('sqlmap ')) {
-      add({ text: 'sqlmap SIMULATED educational check', tone: 'good' }, { text: 'Parameter: id' }, { text: 'Technique: boolean-based indicator in synthetic response' }, { text: 'No exploit payloads executed. Review the lesson and evidence before reporting.', tone: 'warn' });
+    } else if (lower === 'sqlmap' || lower.startsWith('sqlmap ')) {
+      const result = runSqlmap(command);
+      add(...result.lines);
+      if (result.exitCode === 0 && mission?.id === 'sqli-05') mark(2);
     } else if (lower.startsWith('burpsuite')) {
       add({ text: 'Burp Suite training proxy opened: lab-request', tone: 'good' }, { text: 'GET /api/docs HTTP/1.1' }, { text: 'Host: staging.noname-logistics.test' }, { text: 'Response fixture: HTTP/1.1 200 OK' });
     } else if (lower.startsWith('aircrack-ng')) {
