@@ -518,3 +518,242 @@
   .window-actions { gap: 4px; margin-left: auto; }
   .window-actions button { width: 30px; height: 29px; }
 }
+
+
+/* Android-first workstation v2 — remove the miniature desktop metaphor. */
+@media (max-width: 760px) {
+  .game-root {
+    min-height: 100svh;
+    min-height: 100dvh;
+    padding-bottom: max(0px, env(safe-area-inset-bottom));
+  }
+
+  .game-global-bar {
+    min-height: 54px;
+    padding-top: max(7px, env(safe-area-inset-top));
+  }
+
+  .laptop-screen {
+    min-height: 0;
+    height: auto;
+  }
+
+  .desktop-topbar {
+    min-height: 43px;
+    height: 43px;
+    flex-basis: 43px;
+    padding-inline: 12px;
+  }
+
+  .desktop-area {
+    display: flex;
+    flex: 1 1 auto;
+    flex-direction: column;
+    gap: 10px;
+    padding: 10px 10px 12px;
+    background:
+      radial-gradient(ellipse at 92% 0%, #456da52a, transparent 38%),
+      linear-gradient(180deg, #0d1725 0%, #0a111c 100%);
+  }
+
+  /* The desktop shortcut strip duplicates the mobile app switcher below. */
+  .desktop-icons { display: none !important; }
+
+  .desktop-mission-widget {
+    order: 0;
+    flex: 0 0 auto;
+    grid-template-columns: minmax(0, 1fr) auto !important;
+    align-items: center;
+    gap: 4px 10px;
+    padding: 10px 12px !important;
+    border-radius: 12px !important;
+  }
+  .desktop-mission-widget > small:first-child {
+    grid-column: 1 / -1;
+    font-size: 7px;
+    letter-spacing: 1.1px;
+  }
+  .desktop-mission-widget > b {
+    min-width: 0;
+    font-size: 12px;
+    line-height: 1.3;
+  }
+  .desktop-mission-widget > span {
+    grid-column: 1;
+    overflow-wrap: anywhere;
+    font-size: 8px;
+  }
+  .desktop-mission-widget .mission-progress {
+    grid-column: 2;
+    grid-row: 2;
+    width: 76px;
+    margin: 0;
+  }
+  .desktop-mission-widget > small:last-of-type {
+    grid-column: 1 / -1;
+    font-size: 7px;
+  }
+
+  .desktop-window,
+  .editor-window, .browser-window, .vscode-window, .docker-window,
+  .notes-window, .shop-window, .internet-window, .bounty-window,
+  .toolkit-window, .help-window, .monitor-window, .knowledge-window,
+  .file-manager-window {
+    order: 1;
+    width: 100% !important;
+    height: min(69svh, 690px) !important;
+    height: min(69dvh, 690px) !important;
+    min-height: 390px !important;
+    max-height: none !important;
+    margin: 0;
+    border-radius: 13px !important;
+  }
+
+  .desktop-window-title {
+    min-height: 47px;
+    padding: 8px 10px !important;
+    gap: 7px;
+  }
+  .desktop-window-title > span:first-child {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .desktop-window-title > div {
+    display: flex;
+    flex: 0 0 auto;
+    gap: 5px;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .desktop-window-title > div::-webkit-scrollbar { display: none; }
+
+  .powershell-output,
+  .browser-page,
+  .search-results,
+  .bounty-scroll,
+  .toolkit-scroll,
+  .help-scroll,
+  .shop-scroll,
+  .file-manager-list,
+  .knowledge-window {
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .desktop-taskbar {
+    order: 2;
+    position: sticky;
+    bottom: 0;
+    display: flex;
+    flex: 0 0 auto;
+    width: calc(100% + 20px);
+    min-height: 66px;
+    margin: 0 -10px -12px;
+    padding: 8px max(10px, env(safe-area-inset-left)) max(8px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-right));
+    gap: 7px;
+    border-top: 1px solid #8eb9e53b !important;
+    background: rgba(8, 17, 29, .97) !important;
+    box-shadow: 0 -12px 30px #0006;
+    backdrop-filter: blur(20px);
+  }
+  .desktop-taskbar button {
+    display: grid;
+    place-items: center;
+    flex: 0 0 46px;
+    width: 46px;
+    min-width: 46px;
+    height: 46px;
+    border: 1px solid #9bb9e522 !important;
+    border-radius: 13px !important;
+    background: #15243a !important;
+    color: #b9cce3 !important;
+  }
+  .desktop-taskbar button.active {
+    border-color: #a78bfa9c !important;
+    background: linear-gradient(145deg, #453777, #26385a) !important;
+    color: #fff !important;
+    box-shadow: 0 0 18px #8b5cf633, inset 0 1px #fff3;
+  }
+  .desktop-taskbar .task-start {
+    flex-basis: 46px;
+    background: #263d5c !important;
+    color: #d8eaff !important;
+  }
+  .desktop-taskbar button span { display: none !important; }
+  .desktop-taskbar .task-clock { display: none !important; }
+
+  .desktop-idle-state {
+    order: 1;
+    min-height: 240px;
+    margin: 0;
+    padding: 26px 15px;
+    border-radius: 13px;
+    background: #101d2d;
+  }
+
+  .lab-below {
+    margin: 12px 10px 0;
+    gap: 0;
+  }
+  .lab-objectives {
+    padding: 13px 2px !important;
+  }
+  .lab-coach {
+    padding: 13px 2px !important;
+  }
+
+  .lab-disclaimer {
+    margin-inline: 10px;
+    margin-bottom: 18px;
+  }
+
+  .rabbit-start-menu {
+    position: fixed !important;
+    inset: auto 8px max(76px, calc(env(safe-area-inset-bottom) + 72px)) 8px !important;
+    width: auto !important;
+    max-height: min(72dvh, 620px);
+    border-radius: 17px !important;
+  }
+}
+
+@media (max-width: 430px) {
+  .game-global-bar { gap: 6px; }
+  .game-global-bar > div { gap: 4px; }
+  .game-global-bar button { min-height: 36px; padding-inline: 8px; font-size: 8px; }
+  .desktop-mission-widget { grid-template-columns: minmax(0, 1fr) !important; }
+  .desktop-mission-widget .mission-progress {
+    grid-column: 1;
+    grid-row: auto;
+    width: 100%;
+  }
+  .desktop-window,
+  .editor-window, .browser-window, .vscode-window, .docker-window,
+  .notes-window, .shop-window, .internet-window, .bounty-window,
+  .toolkit-window, .help-window, .monitor-window, .knowledge-window,
+  .file-manager-window {
+    height: min(67dvh, 650px) !important;
+    min-height: 370px !important;
+  }
+  .desktop-window-title { align-items: center; }
+  .desktop-window-title button { min-height: 36px; }
+}
+
+@media (max-width: 360px) {
+  .global-brand-mark { width: 30px; height: 30px; flex-basis: 30px; }
+  .game-global-bar > span { gap: 6px; font-size: 8px; }
+  .desktop-taskbar { gap: 5px; }
+  .desktop-taskbar button { flex-basis: 42px; width: 42px; min-width: 42px; height: 42px; }
+  .desktop-taskbar .task-start { flex-basis: 42px; }
+}
+
+@media (max-width: 760px) and (orientation: landscape) {
+  .desktop-window,
+  .editor-window, .browser-window, .vscode-window, .docker-window,
+  .notes-window, .shop-window, .internet-window, .bounty-window,
+  .toolkit-window, .help-window, .monitor-window, .knowledge-window,
+  .file-manager-window {
+    height: 72dvh !important;
+    min-height: 280px !important;
+  }
+}
