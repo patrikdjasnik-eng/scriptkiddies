@@ -3,7 +3,7 @@ import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2,
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
 import { runNmap, runSqlmap } from './lab-tools/engines';
-import { createLabEvidence } from './lab-tools/evidence';
+import { createLabEvidence, readLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
 
@@ -530,8 +530,7 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       const name = command.slice(13).trim() || 'unnamed-evidence';
       if (!/^[a-z0-9][a-z0-9._-]{0,63}$/i.test(name)) { add({ text: 'Neplatný název důkazu. Použij 1–64 znaků: písmena, čísla, tečku, pomlčku nebo podtržítko.', tone: 'error' }); return; }
       const previousOutput = lines.slice(-12).map(line => line.text).filter(Boolean);
-      const existing = JSON.parse(localStorage.getItem('rh-lab-evidence-v1') ?? '[]') as { name?: string }[];
-      const alreadyStored = Array.isArray(existing) && existing.some(item => item?.name === name && item?.missionId === mission?.id);
+      const alreadyStored = readLabEvidence().some(item => item.name === name && item.missionId === (mission?.id ?? null));
       if (!alreadyStored) {
         createLabEvidence({
           name,
