@@ -45,12 +45,6 @@ const internetArticles = [
   { title: 'SSRF: bezpečná validace webhook URL', category: 'WEB VULNERABILITIES', tags: 'ssrf webhook url validation redirect allowlist', excerpt: 'Proč je nutné ověřovat cílovou adresu, DNS odpovědi i každý redirect.', body: 'Server-Side Request Forgery (SSRF) může vzniknout, když server načítá URL dodanou uživatelem bez dostatečné kontroly. Obrana kombinuje allowlist důvěryhodných domén, blokování loopback/private/link-local rozsahů, kontrolu DNS po překladu, opakovanou validaci redirectů a omezení odchozí síťové komunikace. Samotná blokace textového řetězce nestačí.' },
   { title: 'TLS hardening a bezpečnostní hlavičky', category: 'INFRASTRUCTURE', tags: 'tls ssl certificate hsts csp http headers', excerpt: 'Jak vyhodnotit zastaralé protokoly, platnost certifikátu a HSTS.', body: 'Moderní služba by měla zakázat TLS 1.0 a 1.1, podporovat TLS 1.2 a 1.3, automaticky obnovovat certifikáty a správně obsluhovat HTTPS. HSTS vynucuje HTTPS v prohlížeči, ale zapínej ho až po ověření celé domény a všech relevantních subdomén. Nález vždy posuzuj v kontextu skutečného dopadu.' }
 ];
-const bountyPrograms = [
-  { name: 'NoName Logistics', domain: '*.noname-logistics.test', level: 'BEGINNER', reward: '100–800 XP', scope: 'Web portal, staging API, test accounts', description: 'Fiktivní logistická platforma. Nauč se hledat chyby v API, přístupových právech a konfiguraci.' },
-  { name: 'GreenCart', domain: 'shop.greencart.test', level: 'BEGINNER', reward: '150–1 000 XP', scope: 'E-shop, katalog a uživatelský profil', description: 'Trénink autorizace, validace vstupů a bezpečnostních hlaviček.' },
-  { name: 'CloudNote', domain: '*.cloudnote.test', level: 'INTERMEDIATE', reward: '300–2 000 XP', scope: 'Poznámková aplikace a sdílení dokumentů', description: 'Pokročilejší scénáře IDOR, session managementu a ukládání souborů.' }
-];
-
 const initialLines: Line[] = [
   { text: 'Windows PowerShell', tone: 'good' },
   { text: 'Copyright (C) Microsoft Corporation. Všechna práva vyhrazena.', tone: 'muted' },
@@ -224,17 +218,6 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
   const [showBeginnerTips, setShowBeginnerTips] = useState(true);
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedArticle, setSelectedArticle] = useState<(typeof internetArticles)[number] | null>(null);
-  const [applicantName, setApplicantName] = useState('');
-  const [applicantEmail, setApplicantEmail] = useState('');
-  const [registeredProfile, setRegisteredProfile] = useState<{name:string; email:string; handle:string} | null>(() => {
-    try { const saved = localStorage.getItem('bh-lab-bounty-profile'); return saved ? JSON.parse(saved) : null; } catch { return null; }
-  });
-  const [joinedPrograms, setJoinedPrograms] = useState<string[]>(() => {
-    try { const saved = JSON.parse(localStorage.getItem('bh-lab-progress') ?? '{}'); return Array.isArray(saved.joinedPrograms) ? saved.joinedPrograms.filter((name: unknown): name is string => typeof name === 'string' && bountyPrograms.some(program => program.name === name)) : []; } catch { return []; }
-  });
-  useEffect(() => {
-    try { localStorage.setItem('bh-lab-progress', JSON.stringify({ earnedXp, submitted, joinedPrograms })); } catch { /* Storage may be disabled; the game remains playable for this session. */ }
-  }, [earnedXp, submitted, joinedPrograms]);
   useEffect(()=>{try{localStorage.setItem('bh-workspace-files',JSON.stringify(workspaceFiles));}catch{/* Workspace remains available in memory. */}},[workspaceFiles]);
   useEffect(()=>{try{localStorage.setItem('bh-workspace-dirs',JSON.stringify(workspaceDirs));}catch{/* Directories remain available in memory. */}},[workspaceDirs]);
   useEffect(()=>{try{localStorage.setItem('bh-notes-draft',notesDraft);}catch{/* Notes remain available in memory. */}},[notesDraft]);
