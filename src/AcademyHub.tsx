@@ -58,8 +58,22 @@ const courses: Course[] = [
 ];
 
 const loadRecords = (): Record<string, RecordState> => {
-  try { const raw = JSON.parse(localStorage.getItem('rh-academy-records') ?? '{}'); return raw && typeof raw === 'object' ? raw : {}; }
-  catch { return {}; }
+  try {
+    const raw = JSON.parse(localStorage.getItem('rh-academy-records') ?? '{}');
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {};
+    const safe: Record<string, RecordState> = {};
+    for (const [id, value] of Object.entries(raw)) {
+      if (!courses.some(course => course.id === id) || !value || typeof value !== 'object') continue;
+      const item = value as Partial<RecordState>;
+      safe[id] = {
+        passed: item.passed === true,
+        score: Number.isFinite(item.score) ? Math.max(0, Math.min(100, Number(item.score))) : 0,
+        attempts: Number.isInteger(item.attempts) && Number(item.attempts) >= 0 ? Number(item.attempts) : 0,
+        completedAt: typeof item.completedAt === 'string' ? item.completedAt : undefined
+      };
+    }
+    return safe;
+  } catch { return {}; }
 };
 
 export default function AcademyHub({ onCertificationCountChange }: { onCertificationCountChange: (count: number) => void }) {
@@ -84,7 +98,7 @@ export default function AcademyHub({ onCertificationCountChange }: { onCertifica
     const passed = score >= 80;
     setRecords(old => {
       const previous = old[selected.id];
-      return { ...old, [selected.id]: { passed: Boolean(previous?.passed || passed), score, attempts: (previous?.attempts ?? 0) + 1, completedAt: passed ? new Date().toISOString() : previous?.completedAt } };
+      return { ...old, [selected.id]: { passed: Boolean(previous?.passed || passed), score: Math.max(previous?.score ?? 0, score), attempts: (previous?.attempts ?? 0) + 1, completedAt: passed ? (previous?.completedAt ?? new Date().toISOString()) : previous?.completedAt } };
     });
     setSubmitted(true);
     setNotice(passed ? 'Zkouška úspěšně dokončena. Vystaven herní credential.' : 'Zkouška nebyla úspěšná. Prostuduj vysvětlení a opakuj test.');
