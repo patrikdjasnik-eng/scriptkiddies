@@ -494,3 +494,27 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Mobile contract dispatch and app window controls. */
+@media (max-width: 760px) {
+  .lab-contract-row { grid-template-columns: 24px minmax(0,1fr) auto !important; }
+  .contract-client, .contract-copy, .contract-target { min-width: 0; }
+  .contract-reward { justify-content: flex-end; white-space: nowrap; }
+  .desktop-mission-widget { display: grid !important; grid-template-columns: 1fr !important; }
+  .desktop-idle-state { position: relative; inset: auto; margin: 10px 0; }
+}
+
+
+@media (max-width: 760px) {
+  .lab-intro { display: grid !important; border: 0 !important; border-bottom: 1px solid #6d8ba755 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .lab-online { border: 0 !important; border-top: 1px solid #6d8ba755 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .lab-objectives, .lab-coach { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .lab-coach { border-top: 1px solid #6d8ba755 !important; }
+}
+
+
+@media (max-width: 760px) {
+  .window-actions { gap: 4px; margin-left: auto; }
+  .window-actions button { width: 30px; height: 29px; }
+}
