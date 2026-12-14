@@ -514,3 +514,9 @@
   .lab-objectives, .lab-coach { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
   .lab-coach { border-top: 1px solid #6d8ba755 !important; }
 }
+
+
+@media (max-width: 760px) {
+  .window-actions { gap: 4px; margin-left: auto; }
+  .window-actions button { width: 30px; height: 29px; }
+}
