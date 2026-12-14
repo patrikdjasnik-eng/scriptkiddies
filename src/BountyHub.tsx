@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
-import { BadgeCheck, Bug, CheckCircle2, CircleDollarSign, ExternalLink, FileText, Filter, Flag, Megaphone, Plus, Search, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
+import { Bug, CheckCircle2, ExternalLink, FileText, Filter, Flag, Megaphone, Plus, Search, ShieldCheck, Sparkles, Trophy } from 'lucide-react';
 import './bounty-hub.css';
 
 type Program = { id:string; name:string; logo:string; sector:string; summary:string; scope:string[]; outOfScope:string[]; rules:string[]; min:number; max:number; level:'BEGINNER'|'INTERMEDIATE'|'ADVANCED'; response:string; };
