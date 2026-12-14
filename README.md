@@ -171,6 +171,22 @@ npm run check:assets
 
 The production package has a configured maximum size budget of **10 GB**. The build checks the `dist/` directory, warns from 80% of the limit and fails if the configured maximum is exceeded. See [docs/ASSET_BUDGET.md](docs/ASSET_BUDGET.md) and [game.config.json](game.config.json) for the budget rules.
 
+## 📚 Practical tool manuals and lab checks
+
+The Czech practical manuals describe the exact behavior currently implemented by the compatibility engines:
+
+- [Nmap — practical Czech manual](docs/NMAP_PRACTICAL_MANUAL_CS.md)
+- [sqlmap — practical Czech manual](docs/SQLMAP_PRACTICAL_MANUAL_CS.md)
+- [CLI compatibility matrix](docs/LAB_CLI_COMPATIBILITY.md)
+
+Run the deterministic CLI regression checks before changing an engine:
+
+```bash
+npm run test:lab
+```
+
+The tests cover supported fixture behavior, invalid arguments, unsupported output options and the external-target boundary. They do not replace the full TypeScript/Vite production build.
+
 ## 🔒 Safety and simulation boundaries
 
 Safety is a core design requirement:
