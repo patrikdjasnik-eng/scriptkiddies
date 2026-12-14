@@ -40,4 +40,4 @@ assert.equal(runSqlmap('sqlmap -u "https://example.com/item?id=1"').exitCode, 2)
 assert.equal(runSqlmap('sqlmap -u "https://catalog.greencart.test/item?id=1" --technique=Z').exitCode, 2);
 assert.deepEqual(tokenizeLabCommand('nmap -p "22, 80" host'), ['nmap', '-p', '22, 80', 'host']);
 
-console.log('PASS: 20 deterministic Nmap/sqlmap/tokenizer checks');
+console.log('PASS: 22 deterministic Nmap/sqlmap/tokenizer checks');
