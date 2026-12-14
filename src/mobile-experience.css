@@ -506,3 +506,11 @@
   .window-system-controls span { display: none; }
   .desktop-idle-state { position: relative; inset: auto; margin: 10px 0; }
 }
+
+
+@media (max-width: 760px) {
+  .lab-intro { display: grid !important; border: 0 !important; border-bottom: 1px solid #6d8ba755 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .lab-online { border: 0 !important; border-top: 1px solid #6d8ba755 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .lab-objectives, .lab-coach { border: 0 !important; border-radius: 0 !important; background: transparent !important; box-shadow: none !important; }
+  .lab-coach { border-top: 1px solid #6d8ba755 !important; }
+}
