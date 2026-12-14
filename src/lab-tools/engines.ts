@@ -175,8 +175,10 @@ export function runSqlmap(input: string): LabToolResult {
   if (!['catalog.greencart.test', 'staging.noname-logistics.test'].includes(parsed.hostname)) return fail('sqlmap: target is outside the lab allowlist. External targets are blocked.', SQLMAP_FLAGS);
   if (parsed.hostname === 'catalog.greencart.test' && parsed.pathname !== '/item') return fail('sqlmap: the catalog fixture exposes only /item.', SQLMAP_FLAGS);
   const postParams = new URLSearchParams(values['--data'] ?? '');
-  const parameter = values['-p'] ?? [...new URLSearchParams(parsed.search).keys()][0] ?? [...postParams.keys()][0];
-  if (!parameter || (!new URLSearchParams(parsed.search).has(parameter) && !postParams.has(parameter))) return fail('sqlmap: parameter "' + (parameter ?? '') + '" was not found in URL query or POST data.', SQLMAP_FLAGS);
+  const queryParams = new URLSearchParams(parsed.search);
+  const parameter = values['-p'] ?? (method === 'POST' ? [...postParams.keys()][0] : [...queryParams.keys()][0]);
+  const parameterExists = !!parameter && (method === 'POST' ? postParams.has(parameter) : queryParams.has(parameter));
+  if (!parameterExists) return fail('sqlmap: parameter "' + (parameter ?? '') + '" was not found in the selected ' + method + ' request data.', SQLMAP_FLAGS);
   const level = Number(values['--level'] ?? '1'), risk = Number(values['--risk'] ?? '1');
   if (!Number.isInteger(level) || level < 1 || level > 5) return fail('sqlmap: --level must be an integer from 1 to 5.', SQLMAP_FLAGS);
   if (!Number.isInteger(risk) || risk < 1 || risk > 3) return fail('sqlmap: --risk must be an integer from 1 to 3.', SQLMAP_FLAGS);
