@@ -4,7 +4,8 @@ import { Bug, CheckCircle2, ExternalLink, FileText, Filter, Flag, Megaphone, Plu
 import './bounty-hub.css';
 
 type Program = { id:string; name:string; logo:string; sector:string; summary:string; scope:string[]; outOfScope:string[]; rules:string[]; min:number; max:number; level:'BEGINNER'|'INTERMEDIATE'|'ADVANCED'; response:string; };
-type Report = { id:string; programId:string; title:string; category:string; severity:string; impact:string; steps:string; evidence:string; status:'NEW'|'TRIAGED'|'NEEDS_INFO'|'ACCEPTED'|'DUPLICATE'|'RESOLVED'; created:string; reward:number; };
+type Severity = 'Critical'|'High'|'Medium'|'Low'|'Informational';
+type Report = { id:string; programId:string; title:string; category:string; severity:Severity; impact:string; steps:string; evidence:string; status:'NEW'|'TRIAGED'|'NEEDS_INFO'|'ACCEPTED'|'DUPLICATE'|'RESOLVED'; created:string; reward:number; };
 const programs:Program[]=[
  {id:'northstar',name:'Northstar Payments',logo:'N',sector:'FINTECH',summary:'Platební sandbox pro vývojáře. Testuj autorizaci, API a bezpečné zacházení s transakcemi.',scope:['api.northstar.test','portal.northstar.test','Mobile API v2 (lab)'],outOfScope:['northstar.test marketing site','Third-party payment gateway'],rules:['Používej výhradně přidělené syntetické účty.','Neprováděj destruktivní transakce ani testy dostupnosti.','Neukládej ani nesdílej celé platební identifikátory.'],min:100,max:6500,level:'INTERMEDIATE',response:'2 business days'},
  {id:'greencart',name:'GreenCart',logo:'G',sector:'E-COMMERCE',summary:'E-shop s testovacími objednávkami, účty a katalogem. Zaměř se na business logic a autorizaci.',scope:['catalog.greencart.test','api.greencart.test','accounts.greencart.test'],outOfScope:['External delivery provider','Public marketing pages'],rules:['Používej pouze účty researcher-a a researcher-b.','Nezkoušej reálné platby ani doručování.','Důkazy musí obsahovat pouze syntetická data.'],min:150,max:4200,level:'BEGINNER',response:'1 business day'},
@@ -29,7 +30,7 @@ export default function BountyHub({onOpenAcademy,onOpenStore,rewardBonus=0}:{onO
  const [showReport,setShowReport]=useState(false);
  const [title,setTitle]=useState('');
  const [category,setCategory]=useState('Broken Access Control');
- const [severity,setSeverity]=useState('Medium');
+ const [severity,setSeverity]=useState<Severity>('Medium');
  const [impact,setImpact]=useState('');
  const [steps,setSteps]=useState('');
  const [evidence,setEvidence]=useState('');
