@@ -22,10 +22,14 @@ assert.equal(runIpconfig('ipconfig /flushdns').exitCode, 2);
 assert.match(output(runNslookup('nslookup staging.noname-logistics.test')), /10\.20\.0\.24/);
 assert.match(output(runNslookup('nslookup -type=MX noname-logistics.test')), /mail\.noname-logistics\.test/);
 assert.equal(runNslookup('nslookup staging.noname-logistics.test 8.8.8.8').exitCode, 2);
+assert.equal(runNslookup('nslookup example.com').exitCode, 2);
+assert.match(output(runNslookup('nslookup -type=CNAME www.noname-logistics.test')), /staging\.noname-logistics\.test/);
 assert.equal(runNslookup('nslookup missing.noname-logistics.test').exitCode, 1);
 assert.match(output(runDig('dig staging.noname-logistics.test A +short')), /10\.20\.0\.24/);
 assert.match(output(runDig('dig @resolver.lab noname-logistics.test MX +short')), /mail\.noname-logistics\.test/);
 assert.equal(runDig('dig @8.8.8.8 staging.noname-logistics.test').exitCode, 2);
+assert.equal(runDig('dig example.com').exitCode, 2);
+assert.match(output(runDig('dig www.noname-logistics.test CNAME +short')), /staging\.noname-logistics\.test/);
 assert.equal(runDig('dig staging.noname-logistics.test +trace').exitCode, 2);
 assert.match(output(runWhois('whois noname-logistics.test')), /NoName Logistics/);
 assert.equal(runWhois('whois example.com').exitCode, 2);
@@ -110,4 +114,4 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 49 deterministic DNS/Nmap/SQLMap/tokenizer/evidence/component checks');
+console.log('PASS: 53 deterministic DNS/Nmap/SQLMap/tokenizer/evidence/component checks');
