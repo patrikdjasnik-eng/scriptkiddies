@@ -480,8 +480,29 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       add({ text: 'SQLi LAB ANALYSIS · synthetic boolean differential detected', tone: 'warn' }, { text: 'True fixture: 200 / 1 result · False fixture: 200 / 0 results' }, { text: 'No payload sent to a real database. Confirm impact only in authorized environments.' });
       if (mission?.id === 'sqli-05') mark(2);
     } else if (lower === 'evidence list') {
-      if (!evidence.length) add({ text: 'Evidence store je prázdný.', tone: 'warn' });
-      else add({ text: 'EVIDENCE STORE · ' + evidence.length + ' ITEM(S)', tone: 'good' }, ...evidence.map((item, index) => ({ text: `${index + 1}. ${item}` })));
+      const records = readLabEvidence();
+      if (!records.length && !evidence.length) add({ text: 'Evidence registry je prázdný.', tone: 'warn' });
+      else add(
+        { text: 'SHARED LAB EVIDENCE REGISTRY · ' + records.length + ' RECORD(S)', tone: 'good' },
+        ...records.slice(0, 20).map((item, index) => ({ text: `${index + 1}. ${item.name} · ${item.id.slice(0, 8)} · ${item.target ?? 'no target'} · ${item.missionId ?? 'manual'}` })),
+        ...(records.length > 20 ? [{ text: 'Zobrazeno prvních 20 záznamů; použij evidence show <id> pro detail.', tone: 'muted' as const }] : []),
+        { text: 'Mission checklist: ' + (evidence.length ? evidence.join(', ') : 'no named mission evidence'), tone: 'muted' }
+      );
+    } else if (lower.startsWith('evidence show ')) {
+      const requestedId = command.slice('evidence show '.length).trim();
+      const matches = requestedId ? readLabEvidence().filter(item => item.id === requestedId || item.id.startsWith(requestedId)) : [];
+      if (matches.length !== 1) add({ text: matches.length ? 'ID není jednoznačné; použij delší prefix.' : 'Evidence record nenalezen. Použij evidence list.', tone: 'error' });
+      else {
+        const item = matches[0];
+        add(
+          { text: 'EVIDENCE RECORD · ' + item.id, tone: 'good' },
+          { text: 'Name: ' + item.name + ' · Created: ' + item.createdAt },
+          { text: 'Mission: ' + (item.missionId ?? 'manual') + ' · Target: ' + (item.target ?? 'not recorded') },
+          { text: 'Command: ' + (item.command ?? 'not recorded') },
+          ...item.output.map(line => ({ text: line })),
+          { text: 'SIMULATED LAB EVIDENCE · source=' + item.source, tone: 'muted' }
+        );
+      }
     } else if (lower.startsWith('select-string ') || lower.startsWith('grep ')) {
       const successMatch = lower.includes('auth_success');
       if (lower.includes('authentication.log') && successMatch) {
