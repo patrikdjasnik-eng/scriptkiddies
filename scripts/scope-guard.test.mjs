@@ -62,3 +62,9 @@ test('does not split separators inside quoted arguments', () => {
 test('fails closed on shell command substitution', () => {
   assert.equal(evaluateLabScope('curl "$(whoami)"', mission).allowed, false);
 });
+
+test('checks PowerShell call-operator invocations', () => {
+  const result = evaluateLabScope('& curl https://outside.example', mission);
+  assert.equal(result.allowed, false);
+  assert.equal(result.target, 'outside.example');
+});
