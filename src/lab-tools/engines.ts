@@ -215,6 +215,148 @@ export function runWhois(input: string): LabToolResult {
   ], supported);
 }
 
+type WebFixtureFinding = { path: string; status: number; size: number; note?: string };
+const webInventory: Record<string, { server: string; paths: WebFixtureFinding[]; nikto: string[] }> = {
+  'staging.noname-logistics.test': {
+    server: 'nginx/1.24.0',
+    paths: [
+      { path: '/api/docs', status: 200, size: 1842, note: 'API documentation' },
+      { path: '/api/v1', status: 200, size: 920, note: 'API root' },
+      { path: '/admin', status: 403, size: 128, note: 'Restricted admin route' },
+      { path: '/uploads', status: 301, size: 0, note: 'Redirect' },
+      { path: '/robots.txt', status: 200, size: 76, note: 'Robots policy' },
+      { path: '/backup.txt', status: 403, size: 128, note: 'Restricted backup fixture' },
+      { path: '/config.php', status: 404, size: 162, note: 'Not found' }
+    ],
+    nikto: [
+      '+ Server: nginx/1.24.0',
+      '+ X-Content-Type-Options header missing (training finding)',
+      '+ /api/docs is publicly reachable (verify business impact)'
+    ]
+  },
+  'portal.cloudnote.test': {
+    server: 'nginx/1.24.0',
+    paths: [
+      { path: '/login', status: 200, size: 1240 },
+      { path: '/assets', status: 301, size: 0 },
+      { path: '/admin', status: 403, size: 128 },
+      { path: '/robots.txt', status: 200, size: 62 }
+    ],
+    nikto: [
+      '+ Server: nginx/1.24.0',
+      '+ Strict-Transport-Security header missing (training finding)',
+      '+ Legacy TLS profile is documented in the separate testssl fixture'
+    ]
+  },
+  'catalog.greencart.test': {
+    server: 'caddy',
+    paths: [
+      { path: '/item', status: 200, size: 640 },
+      { path: '/api', status: 200, size: 420 },
+      { path: '/admin', status: 404, size: 160 }
+    ],
+    nikto: ['+ Server: caddy', '+ No confirmed Nikto finding in this fixture.']
+  },
+  'api.northstar.test': {
+    server: 'envoy',
+    paths: [
+      { path: '/health', status: 200, size: 24 },
+      { path: '/v1', status: 200, size: 512 },
+      { path: '/metrics', status: 403, size: 128 }
+    ],
+    nikto: ['+ Server: envoy', '+ /metrics is access restricted (verify authorization separately).']
+  }
+};
+
+function parseLabWebTarget(value: string): { host: string; protocol: string } | null {
+  try {
+    const url = new URL(value.includes('://') ? value : 'http://' + value);
+    if (!['http:', 'https:'].includes(url.protocol) || url.username || url.password) return null;
+    if (url.port && !['80', '443'].includes(url.port)) return null;
+    if (url.pathname !== '/' || url.search || url.hash) return null;
+    const host = url.hostname.toLowerCase();
+    if (!host.endsWith('.test') || !Object.prototype.hasOwnProperty.call(webInventory, host)) return null;
+    return { host, protocol: url.protocol };
+  } catch {
+    return null;
+  }
+}
+
+export function runGobuster(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['dir', '-u <http(s)://lab-host>', '-w common.txt|web-small.txt', '-x txt|php', '-s <status-codes>'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('gobuster: unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: 'Gobuster 3.x · BH-LAB directory fixture', tone: 'good' },
+    { text: 'Usage: gobuster dir -u http(s)://<lab-host> [-w common.txt|web-small.txt] [-x txt|php] [-s 200,301,403]' },
+    { text: 'Only known paths from the local web inventory are evaluated.', tone: 'muted' }
+  ], supported);
+  if (args[0] !== 'dir') return fail('gobuster: only the dir mode is implemented in this lab build.', supported);
+  let target: string | null = null, wordlist = 'common.txt', extensions: string[] = [], statuses = new Set([200, 204, 301, 302, 307, 401, 403]);
+  for (let i = 1; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === '-u') target = args[++i] ?? null;
+    else if (arg === '-w') wordlist = args[++i] ?? '';
+    else if (arg === '-x') extensions = (args[++i] ?? '').split(',').map(x => x.trim().replace(/^\./, '').toLowerCase()).filter(Boolean);
+    else if (arg === '-s') {
+      const raw = args[++i] ?? '';
+      const values = raw.split(',').map(x => Number(x.trim()));
+      if (!values.length || values.some(x => !Number.isInteger(x) || x < 100 || x > 599)) return fail('gobuster: -s requires comma-separated HTTP status codes (100–599).', supported);
+      statuses = new Set(values);
+    } else return fail('gobuster: unsupported or incomplete option: ' + arg, supported);
+  }
+  if (!target) return fail('gobuster: missing required -u target.', supported);
+  if (!['common.txt', 'web-small.txt'].includes(wordlist)) return fail('gobuster: wordlist is not in the built-in lab allowlist.', supported);
+  if (extensions.some(ext => !['txt', 'php'].includes(ext))) return fail('gobuster: supported fixture extensions are txt and php.', supported);
+  const parsed = parseLabWebTarget(target);
+  if (!parsed) return fail('gobuster: target must be an allowlisted fictional .test host at the web root (HTTP/HTTPS, ports 80/443).', supported);
+  const fixture = webInventory[parsed.host];
+  const basePaths = fixture.paths.filter(item => !item.path.includes('.'));
+  const extensionPaths = fixture.paths.filter(item => extensions.some(ext => item.path.endsWith('.' + ext)));
+  const candidates = wordlist === 'web-small.txt' ? basePaths.slice(0, 3) : basePaths;
+  const matches = [...candidates, ...extensionPaths].filter(item => statuses.has(item.status));
+  const lines: LabToolLine[] = [
+    { text: 'Gobuster 3.x · BH-LAB directory enumeration', tone: 'good' },
+    { text: 'Target: ' + parsed.protocol + '//' + parsed.host + ' · Wordlist: ' + wordlist },
+    ...matches.map(item => ({ text: item.path.padEnd(22) + '(Status: ' + item.status + ')  Size: ' + item.size, tone: item.status >= 400 ? 'warn' as const : 'good' as const })),
+    { text: 'Found ' + matches.length + ' matching fixture path(s).', tone: 'muted' },
+    { text: 'SIMULATION: no HTTP requests were sent; results come from the local web inventory.', tone: 'muted' }
+  ];
+  return { lines, exitCode: 0, supported };
+}
+
+export function runNikto(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['-h <lab-host>', '-Display 1|2|3|4'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('nikto: unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-Help')) return ok([
+    { text: 'Nikto 2.x · BH-LAB web configuration fixture', tone: 'good' },
+    { text: 'Usage: nikto -h <lab-host> [-Display 1|2|3|4]' },
+    { text: 'Only the local web inventory is reviewed; no HTTP probes are sent.', tone: 'muted' }
+  ], supported);
+  let target: string | null = null, detail = 3;
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === '-h' || arg === '-host') target = args[++i] ?? null;
+    else if (/^-display$/i.test(arg)) {
+      const value = Number(args[++i]);
+      if (!Number.isInteger(value) || value < 1 || value > 4) return fail('nikto: -Display requires a value from 1 to 4.', supported);
+      detail = value;
+    } else return fail('nikto: unsupported or incomplete option: ' + arg, supported);
+  }
+  if (!target) return fail('nikto: missing required -h target.', supported);
+  const parsed = parseLabWebTarget(target);
+  if (!parsed) return fail('nikto: target must be an allowlisted fictional .test host (HTTP/HTTPS, ports 80/443).', supported);
+  const fixture = webInventory[parsed.host];
+  const findings = fixture.nikto.slice(0, detail === 1 ? 1 : detail === 2 ? 2 : fixture.nikto.length);
+  return ok([
+    { text: 'Nikto 2.x · BH-LAB web configuration review', tone: 'good' },
+    { text: 'Target: ' + parsed.host + ' · Server fixture: ' + fixture.server },
+    ...findings.map((item, index) => ({ text: item, tone: item.includes('No confirmed') ? 'muted' as const : index ? 'warn' as const : 'muted' as const })),
+    { text: 'SIMULATION: findings are curated fixture observations, not results from live probes.', tone: 'muted' }
+  ], supported);
+}
+
 const NMAP_FLAGS = ['-sS', '-sT', '-sU', '-sV', '-O', '-Pn', '-n', '-p <ports>', '-F', '--top-ports <n>', '-T0..5', '--open', '--reason', '-v', '--version-intensity 0..9', '--help', '-V'];
 
 function parsePorts(value: string): Set<number> | null {
