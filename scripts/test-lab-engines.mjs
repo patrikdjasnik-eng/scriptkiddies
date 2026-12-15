@@ -44,7 +44,7 @@ assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test 
 assert.equal(runGobuster('gobuster dns -d staging.noname-logistics.test').exitCode, 2);
 assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test --wildcard').exitCode, 2);
 assert.match(output(runNikto('nikto -h staging.noname-logistics.test')), /X-Content-Type-Options/);
-assert.match(output(runNikto('nikto -h portal.cloudnote.test -Display 1')), /Strict-Transport-Security/);
+assert.match(output(runNikto('nikto -h portal.cloudnote.test -Display 2')), /Strict-Transport-Security/);
 assert.equal(runNikto('nikto -h https://example.com').exitCode, 2);
 assert.equal(runNikto('nikto -h staging.noname-logistics.test -Display 9').exitCode, 2);
 assert.equal(runNikto('nikto -h staging.noname-logistics.test -Plugins all').exitCode, 2);
