@@ -21,5 +21,7 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Run Scope Guard regression tests
+        run: npm run test:scope
       - name: Build and enforce 10 GiB package limit
         run: npm run build

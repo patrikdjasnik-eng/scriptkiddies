@@ -7,7 +7,8 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build && npm run check:assets",
     "preview": "vite preview --host 0.0.0.0",
-    "check:assets": "node scripts/check-asset-budget.mjs dist"
+    "check:assets": "node scripts/check-asset-budget.mjs dist",
+    "test:scope": "node --experimental-strip-types --test scripts/scope-guard.test.mjs"
   },
   "dependencies": {
     "@vitejs/plugin-react": "^4.3.4",
