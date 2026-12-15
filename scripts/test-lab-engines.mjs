@@ -13,7 +13,7 @@ const engineUrl = 'data:text/javascript;base64,' + Buffer.from(compiled.outputTe
 const { runNmap, runSqlmap, tokenizeLabCommand } = await import(engineUrl);
 const output = result => result.lines.map(line => line.text).join('\n');
 
-const { runDig, runGobuster, runHashcat, runIpconfig, runJohn, runNikto, runNslookup, runTestssl, runWhois, runYara } = await import(engineUrl);
+const { runDig, runDocker, runGobuster, runHashcat, runIpconfig, runJohn, runNikto, runNslookup, runTestssl, runWhois, runYara } = await import(engineUrl);
 
 assert.equal(runIpconfig('ipconfig').exitCode, 0);
 assert.match(output(runIpconfig('ipconfig')), /10\.20\.0\.15/);
@@ -77,6 +77,23 @@ assert.doesNotMatch(output(runHashcat('hashcat --show -m 3200 lab-demo-hashes.tx
 assert.equal(runHashcat('hashcat --show -m 999 lab-demo-hashes.txt').exitCode, 2);
 assert.equal(runHashcat('hashcat -a 0 lab-demo-hashes.txt').exitCode, 2);
 assert.equal(runHashcat('hashcat --show /etc/shadow').exitCode, 2);
+const dockerRunning = [{ id: 'c12345', image: 'bh-nginx:training', name: 'web', status: 'running', ports: 'internal:80/tcp' }];
+const dockerStopped = [{ ...dockerRunning[0], status: 'stopped' }];
+assert.match(output(runDocker('docker ps', dockerRunning)), /web/);
+assert.doesNotMatch(output(runDocker('docker ps', dockerStopped)), /web/);
+assert.match(output(runDocker('docker ps -a', dockerStopped)), /web/);
+assert.match(output(runDocker('docker images', [])), /bh-python:lab/);
+assert.deepEqual(runDocker('docker run -d --name api bh-python:lab', []).action, { type: 'run', image: 'bh-python:lab', name: 'api' });
+assert.equal(runDocker('docker run --name web bh-nginx:training', dockerRunning).exitCode, 2);
+assert.equal(runDocker('docker run -p 8080:80 bh-nginx:training', []).exitCode, 2);
+assert.equal(runDocker('docker run unknown:latest', []).exitCode, 2);
+assert.deepEqual(runDocker('docker start web', dockerStopped).action, { type: 'start', target: 'web' });
+assert.deepEqual(runDocker('docker stop c12345', dockerRunning).action, { type: 'stop', target: 'c12345' });
+assert.equal(runDocker('docker rm web', dockerRunning).exitCode, 2);
+assert.deepEqual(runDocker('docker rm web', dockerStopped).action, { type: 'rm', target: 'web' });
+assert.equal(runDocker('docker stop missing', dockerRunning).exitCode, 2);
+assert.equal(runDocker('docker ps --format json', dockerRunning).exitCode, 2);
+assert.equal(runDocker('docker run --name "broken bh-nginx:training', []).exitCode, 2);
 
 const nmap = runNmap('nmap -sV -p 22,80 staging.noname-logistics.test');
 assert.equal(nmap.exitCode, 0);
@@ -158,4 +175,4 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 89 deterministic DNS/web/TLS/YARA/password/Nmap/SQLMap/tokenizer/evidence/component checks');
+console.log('PASS: 104 deterministic DNS/web/TLS/YARA/password/Docker/Nmap/SQLMap/tokenizer/evidence/component checks');
