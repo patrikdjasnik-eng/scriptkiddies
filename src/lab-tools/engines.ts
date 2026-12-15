@@ -219,7 +219,8 @@ type TlsFixture = { server: string; protocols: string[]; certificate: string; da
 const tlsInventory: Record<string, TlsFixture> = {
   'portal.cloudnote.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.0', 'TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 21, warnings: ['TLS 1.0 is enabled (legacy protocol).', 'HTTP Strict-Transport-Security header is missing.'], cipher: 'TLS_AES_128_GCM_SHA256' },
   'staging.noname-logistics.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 48, warnings: ['Certificate renewal should be scheduled before expiry.'], cipher: 'TLS_AES_256_GCM_SHA384' },
-  'api.northstar.test': { server: 'envoy', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 90, warnings: [], cipher: 'TLS_CHACHA20_POLY1305_SHA256' }
+  'api.northstar.test': { server: 'envoy', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'expired fixture certificate', daysToExpiry: -3, warnings: ['Certificate fixture expired 3 days ago.'], cipher: 'TLS_CHACHA20_POLY1305_SHA256' },
+  'catalog.greencart.test': { server: 'caddy/2.8', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 94, warnings: [], cipher: 'TLS_AES_256_GCM_SHA384' }
 };
 
 export function runTestssl(input: string): LabToolResult {
@@ -258,7 +259,7 @@ export function runTestssl(input: string): LabToolResult {
   if (profile.warnings.length) lines.push({ text: 'Warnings:', tone: 'warn' }, ...profile.warnings.map(warning => ({ text: '- ' + warning, tone: 'warn' as const })));
   else lines.push({ text: 'No warning recorded in this fixture profile.', tone: 'good' });
   lines.push({ text: 'SIMULATION: profile data only; no TLS handshake or remote probe was performed.', tone: 'muted' });
-  return ok(lines, supported);
+  return { lines, exitCode: profile.daysToExpiry < 0 ? 1 : 0, supported };
 }
 
 type YaraFixtureFile = { path: string; matches: string[]; sha256: string };
@@ -343,52 +344,6 @@ function runPasswordShow(input: string, tool: 'john' | 'hashcat'): LabToolResult
 
 export function runJohn(input: string): LabToolResult { return runPasswordShow(input, 'john'); }
 export function runHashcat(input: string): LabToolResult { return runPasswordShow(input, 'hashcat'); }
-
-type TlsProfile = { server: string; protocols: string[]; certificate: string; daysRemaining: number; ciphers: string[]; warnings: string[] };
-const tlsInventory: Record<string, TlsProfile> = {
-  'staging.noname-logistics.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid', daysRemaining: 21, ciphers: ['TLS_AES_128_GCM_SHA256', 'ECDHE-RSA-AES128-GCM-SHA256'], warnings: ['Certificate renewal window is approaching (21 days).'] },
-  'portal.cloudnote.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.0', 'TLS 1.2'], certificate: 'valid', daysRemaining: 180, ciphers: ['AES128-SHA', 'ECDHE-RSA-AES128-GCM-SHA256'], warnings: ['TLS 1.0 is enabled (legacy protocol).', 'TLS 1.3 is not offered by this fixture.'] },
-  'catalog.greencart.test': { server: 'caddy/2.8', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid', daysRemaining: 94, ciphers: ['TLS_AES_256_GCM_SHA384', 'ECDHE-ECDSA-AES256-GCM-SHA384'], warnings: [] },
-  'api.northstar.test': { server: 'envoy', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'expired', daysRemaining: -3, ciphers: ['TLS_AES_128_GCM_SHA256'], warnings: ['Certificate fixture expired 3 days ago.'] }
-};
-
-export function runTestssl(input: string): LabToolResult {
-  const args = tokenizeLabCommand(input).slice(1);
-  const supported = ['<lab-host>', '--fast', '--warnings'];
-  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('testssl: unterminated quoted argument.', supported);
-  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
-    { text: 'testssl.sh · BH-LAB TLS profile inspector', tone: 'good' },
-    { text: 'Usage: testssl <lab-host> [--fast] [--warnings]' },
-    { text: 'Profiles are read from the local TLS fixture inventory; no handshake is performed.', tone: 'muted' }
-  ], supported);
-  let host: string | null = null, fast = false, warningsOnly = false;
-  for (const arg of args) {
-    if (arg === '--fast') { if (fast) return fail('testssl: duplicate --fast option.', supported); fast = true; }
-    else if (arg === '--warnings') { if (warningsOnly) return fail('testssl: duplicate --warnings option.', supported); warningsOnly = true; }
-    else if (arg.startsWith('-')) return fail('testssl: unsupported option: ' + arg, supported);
-    else if (host) return fail('testssl: exactly one target host is supported.', supported);
-    else host = arg;
-  }
-  if (!host) return fail('testssl: missing target host.', supported);
-  const parsed = parseLabWebTarget(host);
-  if (!parsed) return fail('testssl: target must be an allowlisted fictional .test host (HTTP/HTTPS, ports 80/443).', supported);
-  const profile = tlsInventory[parsed.host];
-  if (!profile) return fail('testssl: no TLS profile exists for this lab host.', supported);
-  const lines: LabToolLine[] = [
-    { text: 'testssl.sh · BH-LAB TLS profile', tone: 'good' },
-    { text: 'Target: ' + parsed.host + ' · Server fixture: ' + profile.server }
-  ];
-  if (!warningsOnly) {
-    lines.push({ text: 'Protocols: ' + profile.protocols.join(', ') });
-    if (!fast) {
-      lines.push({ text: 'Certificate: ' + profile.certificate + ' · days remaining: ' + profile.daysRemaining, tone: profile.certificate === 'valid' ? 'good' : 'error' });
-      lines.push({ text: 'Cipher fixtures: ' + profile.ciphers.join(', ') });
-    }
-  }
-  lines.push(...(profile.warnings.length ? profile.warnings.map(w => ({ text: 'WARNING: ' + w, tone: 'warn' as const })) : [{ text: 'No warning in this TLS fixture profile.', tone: 'good' as const }]));
-  lines.push({ text: 'SIMULATION: profile data only; no DNS lookup, TCP connection or TLS handshake was performed.', tone: 'muted' });
-  return { lines, exitCode: profile.certificate === 'expired' ? 1 : 0, supported };
-}
 
 type WebFixtureFinding = { path: string; status: number; size: number; note?: string };
 const webInventory: Record<string, { server: string; paths: WebFixtureFinding[]; nikto: string[] }> = {
