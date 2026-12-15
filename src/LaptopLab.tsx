@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
-import { runDig, runIpconfig, runNmap, runNslookup, runSqlmap, runWhois } from './lab-tools/engines';
+import { runDig, runGobuster, runIpconfig, runNmap, runNikto, runNslookup, runSqlmap, runWhois } from './lab-tools/engines';
 import { createLabEvidence, readLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
@@ -496,11 +496,13 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       const host = command.split(/\s+/).pop() ?? 'staging.noname-logistics.test';
       if (!host.endsWith('.test') && !host.endsWith('.lab')) add({ text: 'Rozsah blokován: povoleny jsou pouze fiktivní lab domény.', tone: 'error' });
       else add({ text: '10.20.0.1  gateway.lab  1.2 ms' }, { text: '10.20.0.24 staging.lab  4.8 ms', tone: 'good' }, { text: 'Route generated from the isolated lab topology.' });
-    } else if (lower.startsWith('gobuster ')) {
-      add({ text: 'Gobuster SIMULATED directory enumeration', tone: 'good' }, { text: '/api/docs          (Status: 200)' }, { text: '/api/v1            (Status: 200)' }, { text: '/admin             (Status: 403)' }, { text: '/uploads           (Status: 301)' }, { text: 'Found 4 paths in local fixture.' });
-      if (mission?.id === 'web-02') mark(2);
-    } else if (lower.startsWith('nikto ')) {
-      add({ text: 'Nikto SIMULATED web configuration review', tone: 'good' }, { text: '+ Server: nginx/1.24.0' }, { text: '+ X-Content-Type-Options header missing (training finding)', tone: 'warn' }, { text: '+ /api/docs is publicly reachable (verify business impact)', tone: 'warn' });
+    } else if (lower === 'gobuster' || lower.startsWith('gobuster ')) {
+      const result = runGobuster(command);
+      add(...result.lines);
+      if (result.exitCode === 0 && result.lines.some(line => line.text.includes('/api/docs')) && mission?.id === 'web-02') mark(2);
+    } else if (lower === 'nikto' || lower.startsWith('nikto ')) {
+      const result = runNikto(command);
+      add(...result.lines);
     } else if (lower === 'sqlmap' || lower.startsWith('sqlmap ')) {
       const result = runSqlmap(command);
       add(...result.lines);
