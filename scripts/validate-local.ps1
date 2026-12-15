@@ -139,6 +139,17 @@ if (-not $SkipInstall) {
 
 if ($exitCode -eq 0) {
     Write-Host ''
+    Write-Host '==> Deterministic lab engine regression tests' -ForegroundColor Cyan
+    $tests = Invoke-ValidationCommand -Name 'Lab engine regression tests' -FilePath 'npm' -Arguments @('run', 'test:lab')
+    $results.Add($tests)
+
+    if ($tests.exitCode -ne 0) {
+        $exitCode = 1
+    }
+}
+
+if ($exitCode -eq 0) {
+    Write-Host ''
     Write-Host '==> Production build (TypeScript + Vite + asset budget)' -ForegroundColor Cyan
     $build = Invoke-ValidationCommand -Name 'Production build' -FilePath 'npm' -Arguments @('run', 'build')
     $results.Add($build)
