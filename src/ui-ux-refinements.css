@@ -1,0 +1,264 @@
+/* RabbitOS UI/UX refinement layer
+ * Loaded after the existing desktop and Android styles.
+ * Keeps the current visual language; fixes sizing, focus, overflow and touch ergonomics.
+ */
+
+:root {
+  color-scheme: dark;
+  --rh-focus: #a9d2ff;
+  --rh-surface: #111d2c;
+  --rh-surface-raised: #17263a;
+  --rh-control-border: #8eb6d944;
+  --rh-text-muted: #a8b8cb;
+}
+
+/* Predictable sizing and readable native controls. */
+*, *::before, *::after { box-sizing: border-box; }
+button, input, textarea, select { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--rh-focus) !important;
+  outline-offset: 3px;
+}
+::selection { color: #07111d; background: #a9d2ff; }
+
+input, textarea, select {
+  min-width: 0;
+  max-width: 100%;
+}
+input::placeholder, textarea::placeholder { color: #8295ac; opacity: 1; }
+button:disabled { cursor: not-allowed; opacity: .58; }
+button:active:not(:disabled) { transform: translateY(1px); }
+img, canvas, svg { max-width: 100%; }
+
+/* Avoid content pushing the simulated workstation beyond its viewport. */
+.game-root, .laptop-lab, .lab-below { min-width: 0; }
+.lab-below > *, .desktop-area > *, .desktop-window,
+.desktop-window-title, .desktop-window-title > span { min-width: 0; }
+.desktop-window { overflow-wrap: anywhere; }
+.desktop-window-title { flex-wrap: wrap; }
+.desktop-window-title button { flex: 0 0 auto; }
+.desktop-window input, .desktop-window textarea, .desktop-window select {
+  border-radius: 7px;
+}
+.desktop-window input:focus-visible,
+.desktop-window textarea:focus-visible,
+.desktop-window select:focus-visible {
+  border-color: var(--rh-focus);
+}
+.desktop-window :is(form, label) { min-width: 0; }
+.desktop-window :is(input, textarea, select) { max-width: 100%; }
+.desktop-window :is(pre, code) { overflow-wrap: anywhere; }
+
+/* Mission feedback should remain readable when objective text wraps. */
+.lab-objectives > div:not(:first-child) {
+  min-width: 0;
+  align-items: flex-start;
+}
+.lab-objectives > div:not(:first-child) svg { flex: 0 0 auto; }
+.lab-objectives > div:not(:first-child) span { min-width: 0; }
+.lab-coach p { overflow-wrap: anywhere; }
+.lab-notice {
+  max-width: min(520px, calc(100vw - 28px));
+  overflow-wrap: anywhere;
+  z-index: 80;
+}
+.lab-notice button { flex: 0 0 auto; min-width: 32px; min-height: 32px; }
+
+/* Long tool output and lists get their own scroll region, not page-wide overflow. */
+.output, .shop-scroll, .bounty-scroll, .toolkit-scroll, .help-scroll,
+.search-results, .file-manager-list, .notes-scroll {
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+:where(.output, .shop-scroll, .bounty-scroll, .toolkit-scroll, .help-scroll,
+.search-results, .file-manager-list, .notes-scroll) {
+  scrollbar-width: thin;
+  scrollbar-color: #52749a #101b29;
+}
+:where(.output, .shop-scroll, .bounty-scroll, .toolkit-scroll, .help-scroll,
+.search-results, .file-manager-list, .notes-scroll)::-webkit-scrollbar { width: 8px; height: 8px; }
+:where(.output, .shop-scroll, .bounty-scroll, .toolkit-scroll, .help-scroll,
+.search-results, .file-manager-list, .notes-scroll)::-webkit-scrollbar-thumb {
+  border: 2px solid #101b29;
+  border-radius: 99px;
+  background: #52749a;
+}
+
+/* Tablet: reclaim horizontal space without shrinking controls. */
+@media (max-width: 900px) {
+  .lab-below { grid-template-columns: minmax(0, 1fr); }
+  .lab-objectives, .lab-coach { min-width: 0; }
+  .lab-contract-row {
+    grid-template-columns: 38px minmax(0, 1fr) minmax(0, 1.4fr);
+  }
+  .lab-contract-row > :nth-child(n+4) { grid-column: 2 / -1; }
+}
+
+/* Android / narrow browser layouts. */
+@media (max-width: 760px) {
+  html, body, #root { width: 100%; min-width: 320px; }
+  body { font-size: 14px; }
+  .game-root {
+    width: 100%;
+    min-height: 100svh;
+    padding-left: env(safe-area-inset-left);
+    padding-right: env(safe-area-inset-right);
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+  .game-global-bar {
+    padding-top: max(8px, env(safe-area-inset-top));
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .game-global-bar > div { gap: 5px; }
+  .game-global-bar button {
+    min-width: 38px;
+    min-height: 40px;
+    padding-inline: 9px;
+  }
+  .desktop-topbar {
+    padding-left: max(12px, env(safe-area-inset-left));
+    padding-right: max(12px, env(safe-area-inset-right));
+  }
+  .desktop-topbar button,
+  .desktop-taskbar button,
+  .desktop-window button,
+  .lab-intro button,
+  .lab-mission-card {
+    min-height: 40px;
+  }
+  .desktop-area { padding-bottom: max(18px, env(safe-area-inset-bottom)); }
+  .desktop-icons {
+    scroll-snap-type: x proximity;
+    -webkit-overflow-scrolling: touch;
+  }
+  .desktop-icons > button { scroll-snap-align: start; flex: 0 0 76px; }
+  .desktop-window,
+  .editor-window, .browser-window, .vscode-window, .docker-window,
+  .notes-window, .shop-window, .internet-window, .bounty-window,
+  .toolkit-window, .help-window, .monitor-window, .knowledge-window,
+  .file-manager-window {
+    width: 100%;
+    max-width: 100%;
+    max-height: none;
+    min-height: 0;
+    overflow: visible;
+  }
+  .desktop-window-title {
+    min-height: 44px;
+    height: auto;
+    gap: 8px;
+    padding: 8px 10px !important;
+  }
+  .desktop-window-title > span { overflow-wrap: anywhere; }
+  .desktop-window-title > span:last-child {
+    max-width: 100%;
+    white-space: normal;
+    text-align: right;
+  }
+  .desktop-window :is(input, select, textarea) {
+    min-height: 42px;
+    font-size: 16px; /* Prevents mobile browser auto-zoom on focus. */
+  }
+  .desktop-window textarea { min-height: 110px; }
+  .desktop-window :is(form, .browser-address, .search-home form) {
+    flex-wrap: wrap;
+  }
+  .desktop-window :is(form, .browser-address) > input {
+    flex: 1 1 160px;
+  }
+  .desktop-window :is(form, .browser-address) > button {
+    min-height: 42px;
+  }
+  .desktop-window :is(article, .shop-product, .toolkit-cards > article) {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .lab-below {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+    padding: 0 12px 14px;
+  }
+  .lab-objectives, .lab-coach {
+    width: 100%;
+    padding: 14px;
+  }
+  .lab-objectives > div:not(:first-child) {
+    display: grid;
+    grid-template-columns: 16px minmax(0, 1fr);
+    gap: 9px;
+    line-height: 1.55;
+  }
+  .lab-coach p { font-size: 12px; }
+  .lab-disclaimer {
+    margin: 0 12px 12px;
+    align-items: flex-start;
+    line-height: 1.6;
+  }
+  .lab-disclaimer svg { flex: 0 0 auto; margin-top: 2px; }
+  .lab-notice {
+    position: sticky;
+    left: auto;
+    right: auto;
+    bottom: 8px;
+    width: calc(100% - 24px);
+    max-width: none;
+    margin: 0 12px 12px;
+  }
+  .lab-contract-row {
+    display: grid;
+    grid-template-columns: 34px minmax(0, 1fr);
+    gap: 8px 12px;
+    padding: 14px 12px;
+  }
+  .lab-contract-row > :nth-child(n+3) { grid-column: 2; }
+  .lab-contract-row > :last-child { justify-self: start; }
+  .desktop-taskbar {
+    position: sticky;
+    bottom: 0;
+    z-index: 20;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+  .desktop-taskbar button { min-width: 42px; }
+  .desktop-taskbar button span { max-width: 90px; overflow: hidden; text-overflow: ellipsis; }
+  .career-screen { padding-left: 14px; padding-right: 14px; }
+  .career-grid, .employer-grid { grid-template-columns: minmax(0, 1fr); }
+  .career-card, .employer-card { min-width: 0; }
+  .career-actions { gap: 12px; }
+  .career-start { width: 100%; min-height: 48px; justify-content: center; }
+}
+
+/* Very narrow phones: prevent title bars and action rows from collapsing. */
+@media (max-width: 380px) {
+  .game-global-bar > span { gap: 6px; font-size: 9px; }
+  .game-global-bar button { padding-inline: 7px; font-size: 8px; }
+  .desktop-topbar { gap: 5px; padding-inline: 9px; }
+  .desktop-topbar button { padding-inline: 7px; }
+  .desktop-window-title { align-items: flex-start; }
+  .desktop-window-title > span:last-child { font-size: 7px; }
+  .lab-intro { padding-inline: 14px; }
+  .lab-below { padding-inline: 10px; }
+}
+
+/* Landscape phones: let the workspace use the available width and scroll naturally. */
+@media (max-width: 900px) and (orientation: landscape) {
+  .desktop-icons { max-height: 92px; }
+  .desktop-window { max-height: none; }
+}
+
+/* Respect the user's motion preference. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
