@@ -13,7 +13,7 @@ const engineUrl = 'data:text/javascript;base64,' + Buffer.from(compiled.outputTe
 const { runNmap, runSqlmap, tokenizeLabCommand } = await import(engineUrl);
 const output = result => result.lines.map(line => line.text).join('\n');
 
-const { runDig, runGobuster, runIpconfig, runNikto, runNslookup, runTestssl, runWhois } = await import(engineUrl);
+const { runDig, runGobuster, runIpconfig, runNikto, runNslookup, runTestssl, runWhois, runYara } = await import(engineUrl);
 
 assert.equal(runIpconfig('ipconfig').exitCode, 0);
 assert.match(output(runIpconfig('ipconfig')), /10\.20\.0\.15/);
@@ -58,6 +58,13 @@ assert.equal(runTestssl('testssl api.northstar.test').exitCode, 1);
 assert.equal(runTestssl('testssl example.com').exitCode, 2);
 assert.equal(runTestssl('testssl portal.cloudnote.test --json').exitCode, 2);
 assert.equal(runTestssl('testssl portal.cloudnote.test extra.test').exitCode, 2);
+assert.match(output(runYara('yara lab-rules.yar logs/')), /Suspicious_Persistence_Artifact/);
+assert.match(output(runYara('yara -s lab-rules.yar logs/updater_tmp.log')), /matched string/);
+assert.equal(runYara('yara lab-rules.yar logs/auth.log').exitCode, 1);
+assert.equal(runYara('yara lab-rules.yar /etc/passwd').exitCode, 2);
+assert.equal(runYara('yara /tmp/custom.yar logs/').exitCode, 2);
+assert.equal(runYara('yara -r lab-rules.yar logs/').exitCode, 2);
+assert.equal(runYara('yara lab-rules.yar logs/ extra').exitCode, 2);
 
 const nmap = runNmap('nmap -sV -p 22,80 staging.noname-logistics.test');
 assert.equal(nmap.exitCode, 0);
