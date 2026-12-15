@@ -174,6 +174,10 @@ export function runSqlmap(input: string): LabToolResult {
   try { parsed = new URL(url); } catch { return fail('sqlmap: invalid URL: ' + url, SQLMAP_FLAGS); }
   if (!['catalog.greencart.test', 'staging.noname-logistics.test'].includes(parsed.hostname)) return fail('sqlmap: target is outside the lab allowlist. External targets are blocked.', SQLMAP_FLAGS);
   if (parsed.hostname === 'catalog.greencart.test' && parsed.pathname !== '/item') return fail('sqlmap: the catalog fixture exposes only /item.', SQLMAP_FLAGS);
+  const method = (values['--method'] ?? (values['--data'] ? 'POST' : 'GET')).toUpperCase();
+  if (!/^(GET|POST)$/.test(method)) return fail('sqlmap: this fixture supports GET and POST only.', SQLMAP_FLAGS);
+  if (method === 'GET' && values['--data']) return fail('sqlmap: --data supplies a POST body in this lab build; use --method=POST.', SQLMAP_FLAGS);
+  if (method === 'POST' && !values['--data']) return fail('sqlmap: --method=POST requires --data in this lab build.', SQLMAP_FLAGS);
   const postParams = new URLSearchParams(values['--data'] ?? '');
   const queryParams = new URLSearchParams(parsed.search);
   const parameter = values['-p'] ?? (method === 'POST' ? [...postParams.keys()][0] : [...queryParams.keys()][0]);
@@ -185,10 +189,6 @@ export function runSqlmap(input: string): LabToolResult {
   const technique = values['--technique'] ?? 'BEUSTQ';
   if (!/^[BEUSTQ]+$/.test(technique)) return fail('sqlmap: --technique accepts a combination of B, E, U, S, T and Q.', SQLMAP_FLAGS);
   if (values['--dbms'] && !/^mysql$/i.test(values['--dbms'])) return fail('sqlmap: DBMS mismatch. This target fixture runs MySQL 8.0; use --dbms=mysql or omit the option.', SQLMAP_FLAGS);
-  const method = (values['--method'] ?? (values['--data'] ? 'POST' : 'GET')).toUpperCase();
-  if (!/^(GET|POST)$/.test(method)) return fail('sqlmap: this fixture supports GET and POST only.', SQLMAP_FLAGS);
-  if (method === 'GET' && values['--data']) return fail('sqlmap: --data supplies a POST body in this lab build; use --method=POST.', SQLMAP_FLAGS);
-  if (method === 'POST' && !values['--data']) return fail('sqlmap: --method=POST requires --data in this lab build.', SQLMAP_FLAGS);
   if (values['--cookie'] && !/^[^=;\s]+=[^;]*$/.test(values['--cookie'])) return fail('sqlmap: malformed --cookie value; expected a name=value pair.', SQLMAP_FLAGS);
   if (values['--headers'] && !values['--headers'].split(/\r?\n/).every(header => /^[A-Za-z0-9-]+\s*:\s*.+$/.test(header))) return fail('sqlmap: malformed --headers value; use one Header: value pair per line.', SQLMAP_FLAGS);
   const injectable = parsed.hostname === 'catalog.greencart.test' && parsed.pathname === '/item' && parameter === 'id';
