@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
-import { runNmap, runSqlmap } from './lab-tools/engines';
+import { runDig, runIpconfig, runNmap, runNslookup, runSqlmap, runWhois } from './lab-tools/engines';
 import { createLabEvidence, readLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
@@ -358,13 +358,14 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       add({ text: 'C:\\Users\\operator' });
     } else if (lower === 'ls' || lower === 'dir' || lower === 'get-childitem') {
       add(...[...files,...workspaceDirs.map(path=>path+'/'),...Object.keys(workspaceFiles)].filter((name,index,all)=>all.indexOf(name)===index).map(name => ({ text: name }))); if (mission?.id === 'ir-03') mark(0);
-    } else if (lower === 'ipconfig' || lower === 'ipconfig /all') {
-      add({ text: 'Ethernet adapter LabNet:' }, { text: '   IPv4 Address . . . . . . . . . : 10.20.0.15' }, { text: '   Subnet Mask  . . . . . . . . . : 255.255.255.0' }, { text: '   Default Gateway . . . . . . . : 10.20.0.1' }); if (mission?.id === 'recon-01') mark(1);
-    } else if (lower.startsWith('nslookup ')) {
-      const host = command.slice(8).trim().toLowerCase();
-      if (host === 'staging.noname-logistics.test' || host === 'noname-logistics.test') {
-        add({ text: 'Server:  resolver.lab', tone: 'muted' }, { text: 'Name:    ' + host }, { text: 'Address: 10.20.0.24', tone: 'good' }); if (mission?.id === 'recon-01') mark(2);
-      } else add({ text: '*** resolver.lab: NXDOMAIN', tone: 'warn' });
+    } else if (lower === 'ipconfig' || lower.startsWith('ipconfig ')) {
+      const result = runIpconfig(command);
+      add(...result.lines);
+      if (result.exitCode === 0 && mission?.id === 'recon-01') mark(1);
+    } else if (lower.startsWith('nslookup ') || lower.startsWith('resolve-dnsname ')) {
+      const result = runNslookup(command);
+      add(...result.lines);
+      if (result.exitCode === 0 && mission?.id === 'recon-01') mark(2);
     } else if (lower === 'nmap' || lower.startsWith('nmap ')) {
       const result = runNmap(command);
       add(...result.lines);
@@ -484,11 +485,16 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     } else if (lower.startsWith('volatility ')) {
       add({ text: 'Volatility 3 · synthetic memory image', tone: 'good' }, { text: 'PID 4088 · updater_tmp.exe · suspicious unsigned process', tone: 'warn' }, { text: 'PID 2912 · powershell.exe · operator session' });
       if (mission?.id === 'ir-03') mark(2);
-    } else if (lower.startsWith('dig ') || lower.startsWith('whois ') || lower.startsWith('traceroute ')) {
+    } else if (lower.startsWith('dig ')) {
+      const result = runDig(command);
+      add(...result.lines);
+      if (result.exitCode === 0 && mission?.id === 'recon-01') mark(2);
+    } else if (lower.startsWith('whois ')) {
+      const result = runWhois(command);
+      add(...result.lines);
+    } else if (lower.startsWith('traceroute ')) {
       const host = command.split(/\s+/).pop() ?? 'staging.noname-logistics.test';
       if (!host.endsWith('.test') && !host.endsWith('.lab')) add({ text: 'Rozsah blokován: povoleny jsou pouze fiktivní lab domény.', tone: 'error' });
-      else if (lower.startsWith('dig ')) add({ text: '; <<>> DiG SIMULATED <<>> ' + host }, { text: host + ' 60 IN A 10.20.0.24', tone: 'good' }, { text: 'DNSSEC: lab fixture · TTL: 60' });
-      else if (lower.startsWith('whois ')) add({ text: 'Domain: ' + host }, { text: 'Registrant: NoName Logistics (fictional training data)' }, { text: 'Status: LAB-ONLY · No public registration lookup' });
       else add({ text: '10.20.0.1  gateway.lab  1.2 ms' }, { text: '10.20.0.24 staging.lab  4.8 ms', tone: 'good' }, { text: 'Route generated from the isolated lab topology.' });
     } else if (lower.startsWith('gobuster ')) {
       add({ text: 'Gobuster SIMULATED directory enumeration', tone: 'good' }, { text: '/api/docs          (Status: 200)' }, { text: '/api/v1            (Status: 200)' }, { text: '/admin             (Status: 403)' }, { text: '/uploads           (Status: 301)' }, { text: 'Found 4 paths in local fixture.' });
