@@ -403,9 +403,18 @@ function runPasswordShow(input: string, tool: 'john' | 'hashcat'): LabToolResult
   for (let i = 0; i < args.length; i += 1) {
     const arg = args[i];
     if (arg === '--show') { if (show) return fail(tool + ': duplicate --show option.', supported); show = true; }
-    else if (tool === 'john' && arg.startsWith('--format=')) format = arg.slice(9);
-    else if (tool === 'john' && arg === '--format') { format = args[++i] ?? ''; }
-    else if (tool === 'hashcat' && arg === '-m') { mode = args[++i] ?? ''; }
+    else if (tool === 'john' && arg.startsWith('--format=')) {
+      if (format !== null) return fail('john: duplicate --format option.', supported);
+      format = arg.slice(9);
+    }
+    else if (tool === 'john' && arg === '--format') {
+      if (format !== null) return fail('john: duplicate --format option.', supported);
+      format = args[++i] ?? '';
+    }
+    else if (tool === 'hashcat' && arg === '-m') {
+      if (mode !== null) return fail('hashcat: duplicate -m option.', supported);
+      mode = args[++i] ?? '';
+    }
     else if (arg.startsWith('-')) return fail(tool + ': unsupported option: ' + arg + '.', supported);
     else if (file) return fail(tool + ': exactly one fixture file is supported.', supported);
     else file = arg;
