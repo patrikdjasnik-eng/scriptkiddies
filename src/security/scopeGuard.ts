@@ -12,8 +12,8 @@ const NETWORK_COMMANDS = new Set([
   'netcat', 'telnet', 'ftp', 'ssh', 'sftp', 'socat'
 ]);
 
-const HOST_OR_IP = /^(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\\.)+[a-z]{2,}|(?:\\d{1,3}\\.){3}\\d{1,3})$/i;
-const SHELL_EXPANSION = /\$\(|\$\{|\x60|\\\\\n/;
+const HOST_OR_IP = /^(?:(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,}|(?:\d{1,3}\.){3}\d{1,3})$/i;
+const SHELL_EXPANSION = /\$\(|\$\{|\x60/;
 
 /** Split shell command chains without splitting quoted separators. */
 function splitCommands(command: string): string[] {
@@ -32,7 +32,7 @@ function splitCommands(command: string): string[] {
       current += char;
       continue;
     }
-    if (!quote && (char === ';' || char === '\\n' || char === '|' ||
+    if (!quote && (char === ';' || char === '\n' || char === '|' ||
       (char === '&' && (command[i + 1] === '&' || current.trim().length > 0)))) {
       if (current.trim()) segments.push(current.trim());
       current = '';
@@ -46,13 +46,13 @@ function splitCommands(command: string): string[] {
 }
 
 function tokenize(segment: string): string[] {
-  return segment.match(/(?:[^\\s"'=]+|"[^"]*"|'[^']*')+/g) ?? [];
+  return segment.match(/(?:[^\s"'=]+|"[^"]*"|'[^']*')+/g) ?? [];
 }
 
 function normalizeHost(value: string): string | null {
   const cleaned = value.trim().replace(/^['"]|['"]$/g, '').replace(/[),;]+$/, '');
   try {
-    if (/^https?:\\/\\//i.test(cleaned)) return new URL(cleaned).hostname.toLowerCase();
+    if (/^https?:\/\//i.test(cleaned)) return new URL(cleaned).hostname.toLowerCase();
   } catch {
     return null;
   }
@@ -63,7 +63,7 @@ function normalizeHost(value: string): string | null {
 function isBrowserNavigation(tokens: string[]): boolean {
   const executable = (tokens[0] ?? '').toLowerCase();
   return (executable === 'start' || executable === 'open') &&
-    tokens.slice(1).some(token => /^https?:\\/\\//i.test(token.replace(/^['"]|['"]$/g, '')));
+    tokens.slice(1).some(token => /^https?:\/\//i.test(token.replace(/^['"]|['"]$/g, '')));
 }
 
 /**
