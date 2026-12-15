@@ -64,7 +64,7 @@ Následující příkazy zůstávají v dosavadních handlerech notebooku nebo p
 | Web / HTTP | curl, gobuster, nikto | Gobuster dir a Nikto mají parsované fixture enginy; curl je zatím samostatný fixture handler. Sdílené HTTP request/response objekty, cookies a sessions zůstávají nedokončené. Manuál: WEB_RECON_PRACTICAL_MANUAL_CS.md. |
 | TLS / infrastruktura | testssl, docker | testssl má parsovaný profilový engine pro allowlistované hosty, --fast a --warnings; pouze lokální fixture bez handshake. Docker zůstává samostatný simulátor lifecycle bez host Docker socketu. Manuál: TESTSSL_PRACTICAL_MANUAL_CS.md. |
 | Detection | yara | Fixture matcher podporuje lab-rules.yar, -s a allowlist logs/ a konkrétních vzorků. Nejde o parser YARA gramatiky ani filesystem scanner. Manuál: YARA_PRACTICAL_MANUAL_CS.md. |
-| Password auditing | john, hashcat | Validace módů, formátů hashů, wordlistů a deterministické synthetic dataset výsledky. |
+| Password auditing | john, hashcat | Pouze --show nad vestavěným syntetickým datasetem; John filtr --format raw-sha256/bcrypt, Hashcat -m 1400/3200. Žádný cracking, wordlist, GPU ani vlastní soubory. Manuál: PASSWORD_AUDIT_PRACTICAL_MANUAL_CS.md. |
 | Forensics | strings, sha256sum, exiftool, volatility | Sdílený virtuální filesystem, metadata artefaktů, hashování obsahu a verifikované fixture memory/disk obrazy. |
 | Evidence / reporting | evidence, report | Jednotný neměnný evidence model, provenance, report schema, export a retest vazby. |
 | Shell / filesystem | help, Get-Command, apropos, man, whoami, pwd, ls, Get-Content, New-Item, Set-Content, Remove-Item | Jednotný parser, virtuální filesystem, bezpečné cesty, historie, exit status a konzistentní help/man metadata. |
