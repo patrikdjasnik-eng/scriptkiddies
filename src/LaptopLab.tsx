@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
-import { runDig, runGobuster, runIpconfig, runNmap, runNikto, runNslookup, runSqlmap, runTestssl, runWhois, runYara } from './lab-tools/engines';
+import { runDig, runGobuster, runHashcat, runIpconfig, runJohn, runNmap, runNikto, runNslookup, runSqlmap, runTestssl, runWhois, runYara } from './lab-tools/engines';
 import { createLabEvidence, readLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
@@ -516,9 +516,12 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       else add({ text: 'Aircrack-ng LAB ANALYZER · SYNTHETIC CAPTURE', tone: 'good' }, { text: 'File: lab-handshake.cap · 184 packets · 1 fictional access point' }, { text: 'SSID: BH-TRAINING · BSSID: 02:00:00:00:00:01' }, { text: 'WPA2 handshake metadata: PRESENT · frame sequence: CONSISTENT', tone: 'good' }, { text: 'Educational note: this exercise inspects capture metadata only. No real Wi-Fi capture, deauthentication or password cracking is performed.', tone: 'muted' }); if (mission?.id === 'wifi-07') mark(1);
     } else if (lower.startsWith('wireshark ') || lower.startsWith('tshark ')) {
       add({ text: 'PCAP ANALYSIS · lab-traffic.pcap', tone: 'good' }, { text: '21:04:12 DNS query staging.noname-logistics.test' }, { text: '21:04:13 TCP SYN 10.20.0.15 → 10.20.0.24:443' }, { text: '21:04:14 TLS handshake completed' }, { text: '21:04:15 HTTP GET /api/docs → 200 OK' });
-    } else if (lower.startsWith('john ') || lower.startsWith('hashcat ')) {
-      if (!lower.includes('lab-demo-hashes.txt') || !lower.includes('--show')) add({ text: 'Použij pouze syntetickou sadu: john --show lab-demo-hashes.txt nebo hashcat --show lab-demo-hashes.txt', tone: 'warn' });
-      else add({ text: 'DEMO HASH AUDIT · SYNTHETIC TRAINING SET', tone: 'good' }, { text: '2 demo records · 1 marked as weak training example' }, { text: 'Výsledek je předpřipravený pro výuku. Neprobíhá útok na skutečné účty ani hash databázi.', tone: 'muted' });
+    } else if (lower === 'john' || lower.startsWith('john ')) {
+      const result = runJohn(command);
+      add(...result.lines);
+    } else if (lower === 'hashcat' || lower.startsWith('hashcat ')) {
+      const result = runHashcat(command);
+      add(...result.lines);
     } else if (lower === 'yara' || lower.startsWith('yara ')) {
       const result = runYara(command);
       add(...result.lines);
