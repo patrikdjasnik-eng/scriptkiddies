@@ -66,7 +66,7 @@ Následující příkazy zůstávají v dosavadních handlerech notebooku nebo p
 | Detection | yara | Fixture matcher podporuje lab-rules.yar, -s a allowlist logs/ a konkrétních vzorků. Nejde o parser YARA gramatiky ani filesystem scanner. Manuál: YARA_PRACTICAL_MANUAL_CS.md. |
 | Password auditing | john, hashcat | Pouze --show nad vestavěným syntetickým datasetem; John filtr --format raw-sha256/bcrypt, Hashcat -m 1400/3200. Žádný cracking, wordlist, GPU ani vlastní soubory. Manuál: PASSWORD_AUDIT_PRACTICAL_MANUAL_CS.md. |
 | Forensics | strings, sha256sum, exiftool, volatility | Sdílený virtuální filesystem, metadata artefaktů, hashování obsahu a verifikované fixture memory/disk obrazy. |
-| Evidence / reporting | evidence, report | Jednotný neměnný evidence model, provenance, report schema, export a retest vazby. |
+| Evidence / reporting | evidence, report | evidence add/list/show používá lokální strukturovaný registry s limity a simulated provenance; Bounty Hub připojuje ID a znovu je validuje. report draft/validate zůstává herním checklistem; export, podpisy, hash-chain a plný retest workflow nejsou hotové. Manuál: EVIDENCE_REGISTRY_PRACTICAL_MANUAL_CS.md. |
 | Shell / filesystem | help, Get-Command, apropos, man, whoami, pwd, ls, Get-Content, New-Item, Set-Content, Remove-Item | Jednotný parser, virtuální filesystem, bezpečné cesty, historie, exit status a konzistentní help/man metadata. |
 
 Každý řádek vyžaduje samostatný testovací balíček a manuál synchronizovaný s implementací. Dokud to není hotové, zůstává stav **legacy / limited fixture**, nikoli full compatibility.
