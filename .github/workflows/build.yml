@@ -1,10 +1,9 @@
 name: Build and asset budget
 
+# Manual execution only while GitHub Actions billing is unavailable.
+# Local validation remains the required path; dispatch this workflow after billing is restored.
 on:
-  push:
-    branches: [main, 'feature/**']
-  pull_request:
-    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
