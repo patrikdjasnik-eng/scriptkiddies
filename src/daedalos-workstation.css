@@ -678,3 +678,59 @@
   .desktop-taskbar .task-system-clock { display: none; }
   .desktop-taskbar .task-clock { display: none; }
 }
+
+
+/* Window manager: drag, resize, maximize and restore on desktop */
+.desktop-area > .desktop-window {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  margin: 0;
+  transform: translate(-50%, -50%) translate(var(--rh-window-x, 0px), var(--rh-window-y, 0px));
+  resize: both;
+  overflow: auto;
+  min-width: min(340px, calc(100% - 24px));
+  min-height: 320px;
+  max-width: calc(100% - 24px);
+  max-height: calc(100% - 24px);
+}
+.desktop-area > .terminal-window {
+  width: min(860px, calc(100% - 220px));
+}
+.desktop-window-title {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.desktop-window-title:active { cursor: grabbing; }
+.desktop-area.window-maximized > .desktop-window {
+  inset: 12px;
+  left: 12px;
+  top: 12px;
+  width: auto !important;
+  height: auto !important;
+  min-width: 0;
+  min-height: 0;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  transform: none;
+  resize: none;
+}
+@media (max-width: 760px) {
+  .desktop-area > .desktop-window {
+    position: relative;
+    inset: auto;
+    left: auto;
+    top: auto;
+    width: 100% !important;
+    min-width: 0;
+    min-height: 440px;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    transform: none;
+    resize: none;
+  }
+  .desktop-window-title { cursor: default; touch-action: auto; }
+}
