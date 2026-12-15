@@ -26,6 +26,8 @@ assert.equal(runNmap('nmap "unterminated').exitCode, 2);
 const sqlmap = runSqlmap('sqlmap -u "https://catalog.greencart.test/item?id=1"');
 assert.equal(sqlmap.exitCode, 0);
 assert.match(output(sqlmap), /appears injectable/);
+assert.match(output(sqlmap), /GET · parameter=id/);
+assert.equal(runSqlmap('sqlmap -u "https://catalog.greencart.test/item?id=1" --method=DELETE').exitCode, 2);
 const negative = runSqlmap('sqlmap -u "https://catalog.greencart.test/item?category=books" -p category');
 assert.equal(negative.exitCode, 0);
 assert.match(output(negative), /no injectable behavior/);
