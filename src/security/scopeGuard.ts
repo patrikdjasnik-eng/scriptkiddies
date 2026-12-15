@@ -29,7 +29,11 @@ function normalizeHost(value: string): string | null {
 export function evaluateLabScope(command: string, activeTarget: string | null | undefined): ScopeDecision {
   const tokens = command.match(/(?:[^\s"']+|"[^"]*"|'[^']*')+/g) ?? [];
   const executable = (tokens[0] ?? '').toLowerCase();
-  if (!NETWORK_COMMANDS.has(executable)) return { allowed: true, target: null, reason: 'in-scope' };
+  const browserNavigation = (executable === 'start' || executable === 'open')
+    && /^https?:\/\//i.test(tokens[1] ?? '');
+  if (!NETWORK_COMMANDS.has(executable) && !browserNavigation) {
+    return { allowed: true, target: null, reason: 'in-scope' };
+  }
 
   const missionHost = activeTarget ? normalizeHost(activeTarget) : null;
   const candidates = tokens.slice(1).map(normalizeHost).filter((host): host is string => Boolean(host));
