@@ -60,8 +60,8 @@ Následující příkazy zůstávají v dosavadních handlerech notebooku nebo p
 
 | Skupina | Příkazy | Další požadovaná práce |
 |---|---|---|
-| DNS / OSINT | dig, whois, nslookup, ipconfig | Samostatné parsované enginy pro A/AAAA/MX/NS/TXT/CNAME, lokální resolver, /all a fiktivní WHOIS. Bez skutečných DNS paketů nebo veřejného registru; chybí například AXFR, DNSSEC validace a plná kompatibilita upstream CLI. |
-| Web / HTTP | curl, gobuster, nikto | Gobuster dir a Nikto fixture enginy jsou parsované a testované; curl zatím zůstává samostatný fixture handler. Sdílené HTTP request/response objekty, cookies a sessions jsou stále nedokončené. |
+| DNS / OSINT | dig, whois, nslookup, ipconfig | Parsované fixture enginy jsou zapojené; zbývá rozšířit síťové události a sdílení s Packet Analyzerem. Bez skutečných DNS paketů, AXFR, DNSSEC validace a veřejného registru. Manuál: DNS_RECON_PRACTICAL_MANUAL_CS.md. |
+| Web / HTTP | curl, gobuster, nikto | Gobuster dir a Nikto mají parsované fixture enginy; curl je zatím samostatný fixture handler. Sdílené HTTP request/response objekty, cookies a sessions zůstávají nedokončené. Manuál: WEB_RECON_PRACTICAL_MANUAL_CS.md. |
 | TLS / infrastruktura | testssl, docker | Strukturované TLS findings a virtuální container lifecycle bez host Docker socketu. |
 | Detection | yara | Parser pravidel, syntetické artefakty, match metadata a false-positive scénáře. |
 | Password auditing | john, hashcat | Validace módů, formátů hashů, wordlistů a deterministické synthetic dataset výsledky. |
