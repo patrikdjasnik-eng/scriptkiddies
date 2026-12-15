@@ -40,6 +40,7 @@ assert.doesNotMatch(output(runGobuster('gobuster dir -u https://staging.noname-l
 assert.match(output(runGobuster('gobuster dir -u staging.noname-logistics.test -x txt')), /\/robots\.txt/);
 assert.equal(runGobuster('gobuster dir -u https://example.com').exitCode, 2);
 assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test -w /etc/passwd').exitCode, 2);
+assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test -x exe').exitCode, 2);
 assert.equal(runGobuster('gobuster dns -d staging.noname-logistics.test').exitCode, 2);
 assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test --wildcard').exitCode, 2);
 assert.match(output(runNikto('nikto -h staging.noname-logistics.test')), /X-Content-Type-Options/);
