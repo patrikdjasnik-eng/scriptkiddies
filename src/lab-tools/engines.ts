@@ -64,7 +64,7 @@ const DNS_TYPES: DnsRecordType[] = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME'];
 const DNS_RESOLVERS = new Set(['resolver.lab', '10.20.0.1']);
 
 function dnsAnswers(host: string, type: DnsRecordType): string[] {
-  return dnsInventory[host]?.[type] ?? [];
+  return Object.prototype.hasOwnProperty.call(dnsInventory, host) ? (dnsInventory[host]?.[type] ?? []) : [];
 }
 
 export function runIpconfig(input: string): LabToolResult {
@@ -128,7 +128,7 @@ export function runNslookup(input: string): LabToolResult {
     { text: 'Name:    ' + host }
   ];
   if (answers.length) lines.push(...answers.map(answer => ({ text: type + ':     ' + answer, tone: 'good' as const })));
-  else lines.push({ text: host in dnsInventory ? '*** No ' + type + ' records available' : '*** resolver.lab: NXDOMAIN', tone: 'warn' });
+  else lines.push({ text: Object.prototype.hasOwnProperty.call(dnsInventory, host) ? '*** No ' + type + ' records available' : '*** resolver.lab: NXDOMAIN', tone: 'warn' });
   lines.push({ text: 'SIMULATION: local DNS fixture only; no resolver query was sent.', tone: 'muted' });
   return { lines, exitCode: answers.length ? 0 : 1, supported };
 }
@@ -170,10 +170,10 @@ export function runDig(input: string): LabToolResult {
   }
   const host = positional[0].toLowerCase().replace(/\.$/, '');
   const answers = dnsAnswers(host, type);
-  if (short) return { lines: answers.length ? answers.map(answer => ({ text: answer, tone: 'good' as const })) : [{ text: host in dnsInventory ? '; no ' + type + ' answer' : '; NXDOMAIN', tone: 'warn' }], exitCode: answers.length ? 0 : 1, supported };
+  if (short) return { lines: answers.length ? answers.map(answer => ({ text: answer, tone: 'good' as const })) : [{ text: Object.prototype.hasOwnProperty.call(dnsInventory, host) ? '; no ' + type + ' answer' : '; NXDOMAIN', tone: 'warn' }], exitCode: answers.length ? 0 : 1, supported };
   const lines: LabToolLine[] = [];
   if (!noall) lines.push(
-    { text: ';; ->>HEADER<<- opcode: QUERY, status: ' + (host in dnsInventory ? (answers.length ? 'NOERROR' : 'NOERROR') : 'NXDOMAIN') + ', id: 4242' },
+    { text: ';; ->>HEADER<<- opcode: QUERY, status: ' + (Object.prototype.hasOwnProperty.call(dnsInventory, host) ? 'NOERROR' : 'NXDOMAIN') + ', id: 4242' },
     { text: ';; flags: qr rd ra; QUERY: 1, ANSWER: ' + answers.length + ', AUTHORITY: 0, ADDITIONAL: 1' },
     { text: ';; QUESTION SECTION:' },
     { text: ';' + host + '.\tIN\t' + type }
@@ -182,7 +182,7 @@ export function runDig(input: string): LabToolResult {
     if (answers.length) lines.push({ text: ';; ANSWER SECTION:' }, ...answers.map(answer => ({ text: host + '.\t60\tIN\t' + type + '\t' + answer, tone: 'good' as const })));
     else if (!noall) lines.push({ text: ';; no answer section', tone: 'warn' });
   }
-  if (!noall) lines.push({ text: ';; Query time: 1 msec · SERVER: 10.20.0.1#53(resolver.lab) · WHEN: 2026-12-15 07:00:00 CET' }, { text: ';; MSG SIZE  rcvd: 92' }, { text: 'SIMULATION: deterministic DNS fixture; no packets were sent.', tone: 'muted' });
+  if (!noall) lines.push({ text: ';; Query time: 1 msec · SERVER: 10.20.0.1#53(resolver.lab) · WHEN: fixture-time' }, { text: ';; MSG SIZE  rcvd: 92' }, { text: 'SIMULATION: deterministic DNS fixture; no packets were sent.', tone: 'muted' });
   return { lines, exitCode: answers.length ? 0 : 1, supported };
 }
 
