@@ -13,6 +13,23 @@ const engineUrl = 'data:text/javascript;base64,' + Buffer.from(compiled.outputTe
 const { runNmap, runSqlmap, tokenizeLabCommand } = await import(engineUrl);
 const output = result => result.lines.map(line => line.text).join('\n');
 
+const { runDig, runIpconfig, runNslookup, runWhois } = await import(engineUrl);
+
+assert.equal(runIpconfig('ipconfig').exitCode, 0);
+assert.match(output(runIpconfig('ipconfig')), /10\.20\.0\.15/);
+assert.match(output(runIpconfig('ipconfig /all')), /DNS Servers/);
+assert.equal(runIpconfig('ipconfig /flushdns').exitCode, 2);
+assert.match(output(runNslookup('nslookup staging.noname-logistics.test')), /10\.20\.0\.24/);
+assert.match(output(runNslookup('nslookup -type=MX noname-logistics.test')), /mail\.noname-logistics\.test/);
+assert.equal(runNslookup('nslookup staging.noname-logistics.test 8.8.8.8').exitCode, 2);
+assert.equal(runNslookup('nslookup missing.noname-logistics.test').exitCode, 1);
+assert.match(output(runDig('dig staging.noname-logistics.test A +short')), /10\.20\.0\.24/);
+assert.match(output(runDig('dig @resolver.lab noname-logistics.test MX +short')), /mail\.noname-logistics\.test/);
+assert.equal(runDig('dig @8.8.8.8 staging.noname-logistics.test').exitCode, 2);
+assert.equal(runDig('dig staging.noname-logistics.test +trace').exitCode, 2);
+assert.match(output(runWhois('whois noname-logistics.test')), /NoName Logistics/);
+assert.equal(runWhois('whois example.com').exitCode, 2);
+
 const nmap = runNmap('nmap -sV -p 22,80 staging.noname-logistics.test');
 assert.equal(nmap.exitCode, 0);
 assert.match(output(nmap), /OpenSSH 9\.2/);
@@ -93,4 +110,4 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 35 deterministic Nmap/sqlmap/tokenizer/evidence/component checks');
+console.log('PASS: 49 deterministic DNS/Nmap/SQLMap/tokenizer/evidence/component checks');
