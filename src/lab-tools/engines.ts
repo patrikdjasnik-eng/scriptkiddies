@@ -261,6 +261,41 @@ export function runTestssl(input: string): LabToolResult {
   return ok(lines, supported);
 }
 
+type YaraFixtureFile = { path: string; matches: string[]; sha256: string };
+const yaraFiles: YaraFixtureFile[] = [
+  { path: 'logs/updater_tmp.log', matches: ['Suspicious_Persistence_Artifact'], sha256: '6a5d8a4c0f6c2b9f4e1a7d3c8b0f2a6e9d1c4b7a0e3f6c9d2a5b8e1f4c7d0a3b' },
+  { path: 'logs/auth.log', matches: [], sha256: '2b7e151628aed2a6abf7158809cf4f3c762e7160f38b4da56a4c0b9f6b3a1d2e' },
+  { path: 'samples/clean.txt', matches: [], sha256: '9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08' }
+];
+
+export function runYara(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['<rules-file> <fixture-path>', '-s <rules-file> <fixture-path>'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('yara: unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: 'YARA · BH-LAB fixture rule matcher', tone: 'good' },
+    { text: 'Usage: yara [-s] <rules-file> <fixture-path>' },
+    { text: 'Only lab-rules.yar and allowlisted fixture paths are available.', tone: 'muted' }
+  ], supported);
+  let showStrings = false;
+  const values = [...args];
+  if (values[0] === '-s') { showStrings = true; values.shift(); }
+  if (values.length !== 2) return fail('yara: expected one rule file and one fixture path.', supported);
+  const [ruleFile, target] = values;
+  if (ruleFile !== 'lab-rules.yar') return fail('yara: rule file is not in the built-in lab allowlist.', supported);
+  if (target !== 'logs/' && !yaraFiles.some(file => file.path === target)) return fail('yara: target must be an allowlisted fixture path (logs/ or a known sample file).', supported);
+  const selected = target === 'logs/' ? yaraFiles.filter(file => file.path.startsWith('logs/')) : yaraFiles.filter(file => file.path === target);
+  const matches = selected.flatMap(file => file.matches.map(rule => ({ file, rule })));
+  const lines: LabToolLine[] = [
+    { text: 'YARA · BH-LAB fixture rule matcher', tone: 'good' },
+    ...matches.map(({ file, rule }) => ({ text: rule + '  ' + file.path, tone: 'warn' as const })),
+    ...(showStrings && matches.length ? [{ text: '  matched string: "RunOnce\\Updater"', tone: 'muted' as const }] : []),
+    { text: matches.length ? '1 rule match in ' + selected.length + ' fixture file(s).' : 'No rule matched ' + selected.length + ' fixture file(s).', tone: matches.length ? 'warn' : 'good' },
+    { text: 'SIMULATION: no filesystem scan occurred; only named fixture metadata was evaluated.', tone: 'muted' }
+  ];
+  return { lines, exitCode: matches.length ? 0 : 1, supported };
+}
+
 type TlsProfile = { server: string; protocols: string[]; certificate: string; daysRemaining: number; ciphers: string[]; warnings: string[] };
 const tlsInventory: Record<string, TlsProfile> = {
   'staging.noname-logistics.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid', daysRemaining: 21, ciphers: ['TLS_AES_128_GCM_SHA256', 'ECDHE-RSA-AES128-GCM-SHA256'], warnings: ['Certificate renewal window is approaching (21 days).'] },
