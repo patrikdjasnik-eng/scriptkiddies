@@ -29,6 +29,17 @@
 | Detection | --level, --risk, --technique, --dbms | Level/risk validace bez změny fixture payload coverage; DBMS je MySQL. |
 | Enumeration | --current-db, --banner, --tables, --columns, --dump, --batch | Statický katalog a syntetická data. |
 
+## DNS / WHOIS — BH-LAB fixture engine
+
+| Příkaz | Implementovaný rozsah | Omezení |
+|---|---|---|
+| ipconfig | Základní konfigurace, /all | Pouze čtení syntetického adaptéru; změnové volby jsou odmítnuty. |
+| nslookup | A, AAAA, MX, NS, TXT, CNAME; -type; lokální resolver | Jen resolver.lab a 10.20.0.1; žádný skutečný DNS transport. |
+| dig | Typ záznamu pozičně nebo -t, @resolver, -p 53, +short, +noall, +answer | Bez AXFR, trace, DNSSEC validace a skutečného UDP/TCP provozu. |
+| whois | Čtyři fiktivní kořenové domény | Bez veřejných WHOIS serverů; neznámé domény jsou odmítnuty. |
+
+Výsledky pocházejí z jednoho deterministického DNS inventáře sdíleného enginy. Neexistující jméno vrací NXDOMAIN; existující jméno bez požadovaného typu záznamu vrací prázdnou odpověď. Výstup nikdy nedokazuje dostupnost portu ani služby.
+
 ## Povinné pravidlo synchronizace
 
 Přítomnost argumentu v --help není důkaz plné kompatibility. Před rozšířením manuálu musí být implementace, validační chování a ověřovací scénář změněny společně. Nepodporované argumenty musí zůstat explicitně odmítnuté.
@@ -40,7 +51,7 @@ Následující příkazy zůstávají v dosavadních handlerech notebooku nebo p
 
 | Skupina | Příkazy | Další požadovaná práce |
 |---|---|---|
-| DNS / OSINT | dig, whois, nslookup, ipconfig | Parser argumentů, typy DNS záznamů, realistické odpovědi, chybové stavy, evidence. |
+| DNS / OSINT | dig, whois, nslookup, ipconfig | Samostatné parsované enginy pro A/AAAA/MX/NS/TXT/CNAME, lokální resolver, /all a fiktivní WHOIS. Bez skutečných DNS paketů nebo veřejného registru; chybí například AXFR, DNSSEC validace a plná kompatibilita upstream CLI. |
 | Web / HTTP | curl, gobuster, nikto | Sdílené HTTP request/response objekty, metody, hlavičky, cookies, status kódy, enumerace a explicitní limity. |
 | TLS / infrastruktura | testssl, docker | Strukturované TLS findings a virtuální container lifecycle bez host Docker socketu. |
 | Detection | yara | Parser pravidel, syntetické artefakty, match metadata a false-positive scénáře. |
@@ -56,7 +67,7 @@ Každý řádek vyžaduje samostatný testovací balíček a manuál synchronizo
 Hotové propojení v tomto pracovním bloku:
 - Terminál při příkazu evidence add vytváří strukturovaný laboratorní záznam.
 - RDN může připojit vybraný záznam podle ID a zobrazit jeho původ, příkaz a zachycený výstup.
-- Report lifecycle podporuje NEW, TRIAGED, NEEDS_INFO, ACCEPTED, DUPLICATE a RESOLVED s kontrolou povolených přechodů.
+- Report lifecycle podporuje NEW, TRIAGED, NEEDS_INFO, ACCEPTED, DUPLICATE a RESOLVED s kontrolou povolených přechodů, historií stavů a odpovědí researchera na žádost o doplnění.
 
 Dosud nedokončené integrační vazby:
 - Browser ↔ HTTP Proxy ↔ curl/sqlmap musí sdílet requesty, cookies, sessions a odpovědi.
