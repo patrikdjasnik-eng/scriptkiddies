@@ -172,7 +172,14 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
   const componentErrors = (componentCompiled.diagnostics ?? []).filter(item => item.category === ts.DiagnosticCategory.Error);
   assert.equal(componentErrors.length, 0, path + ' must transpile without syntax diagnostics');
 }
+const laptopIntegration = await readFile(new URL('../src/LaptopLab.tsx', import.meta.url), 'utf8');
+assert.ok(laptopIntegration.includes("evidence show "), 'Terminal must expose evidence record detail lookup');
+assert.ok(laptopIntegration.includes('runDocker(command, containers)'), 'Docker CLI must use the shared container state');
+const bountyIntegration = await readFile(new URL('../src/BountyHub.tsx', import.meta.url), 'utf8');
+assert.ok(bountyIntegration.includes('readLabEvidence()') && bountyIntegration.includes('evidenceRefs'), 'Bounty Hub must load and reference shared lab evidence');
+assert.ok(bountyIntegration.includes("item.source==='terminal'&&item.simulated===true"), 'Bounty Hub must reject non-lab evidence references');
+
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 103 deterministic DNS/web/TLS/YARA/password/Docker/Nmap/SQLMap/tokenizer/evidence/component checks');
+console.log('PASS: 107 deterministic DNS/web/TLS/YARA/password/Docker/Nmap/SQLMap/tokenizer/evidence/integration/component checks');
