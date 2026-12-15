@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
-import { runDig, runGobuster, runIpconfig, runNmap, runNikto, runNslookup, runSqlmap, runWhois } from './lab-tools/engines';
+import { runDig, runGobuster, runIpconfig, runNmap, runNikto, runNslookup, runSqlmap, runTestssl, runWhois } from './lab-tools/engines';
 import { createLabEvidence, readLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
@@ -418,8 +418,9 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     } else if (lower === 'ssrf-lab policy') {
       add({ text: 'SANDBOX EGRESS POLICY', tone: 'good' }, { text: 'Default: DENY · Allowlist: approved webhook provider domains only' }, { text: 'Required controls: block loopback, private, link-local and metadata ranges; re-resolve and validate every redirect; enforce egress firewall.' });
       if (mission?.id === 'ssrf-09') mark(2);
-    } else if (lower.startsWith('testssl ')) {
-      add({ text: 'testssl.sh · SYNTHETIC TLS PROFILE', tone: 'good' }, { text: 'TLS 1.0: offered (legacy protocol)', tone: 'warn' }, { text: 'TLS 1.2 / TLS 1.3: supported' }, { text: 'Certificate fixture: valid · renewal window: 21 days' }, { text: 'No remote host was contacted.', tone: 'muted' });
+    } else if (lower === 'testssl' || lower.startsWith('testssl ')) {
+      const result = runTestssl(command);
+      add(...result.lines);
       if (mission?.id === 'tls-10') mark(0);
     } else if (lower.startsWith('httpx ')) {
       add({ text: 'httpx · LOCAL INVENTORY FIXTURE', tone: 'good' }, { text: 'https://portal.cloudnote.test [200] [CloudNote Portal]' }, { text: 'Technology hints: nginx · TLS enabled · no live probe performed' });
