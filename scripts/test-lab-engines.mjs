@@ -13,7 +13,7 @@ const engineUrl = 'data:text/javascript;base64,' + Buffer.from(compiled.outputTe
 const { runNmap, runSqlmap, tokenizeLabCommand } = await import(engineUrl);
 const output = result => result.lines.map(line => line.text).join('\n');
 
-const { runDig, runIpconfig, runNslookup, runWhois } = await import(engineUrl);
+const { runDig, runGobuster, runIpconfig, runNikto, runNslookup, runWhois } = await import(engineUrl);
 
 assert.equal(runIpconfig('ipconfig').exitCode, 0);
 assert.match(output(runIpconfig('ipconfig')), /10\.20\.0\.15/);
@@ -33,6 +33,20 @@ assert.match(output(runDig('dig www.noname-logistics.test CNAME +short')), /stag
 assert.equal(runDig('dig staging.noname-logistics.test +trace').exitCode, 2);
 assert.match(output(runWhois('whois noname-logistics.test')), /NoName Logistics/);
 assert.equal(runWhois('whois example.com').exitCode, 2);
+
+assert.match(output(runGobuster('gobuster dir -u https://staging.noname-logistics.test')), /\/api\/docs/);
+assert.match(output(runGobuster('gobuster dir -u https://staging.noname-logistics.test -s 403')), /\/admin/);
+assert.doesNotMatch(output(runGobuster('gobuster dir -u https://staging.noname-logistics.test -s 403')), /\/api\/docs/);
+assert.match(output(runGobuster('gobuster dir -u staging.noname-logistics.test -x txt')), /\/robots\.txt/);
+assert.equal(runGobuster('gobuster dir -u https://example.com').exitCode, 2);
+assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test -w /etc/passwd').exitCode, 2);
+assert.equal(runGobuster('gobuster dns -d staging.noname-logistics.test').exitCode, 2);
+assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test --wildcard').exitCode, 2);
+assert.match(output(runNikto('nikto -h staging.noname-logistics.test')), /X-Content-Type-Options/);
+assert.match(output(runNikto('nikto -h portal.cloudnote.test -Display 1')), /Strict-Transport-Security/);
+assert.equal(runNikto('nikto -h https://example.com').exitCode, 2);
+assert.equal(runNikto('nikto -h staging.noname-logistics.test -Display 9').exitCode, 2);
+assert.equal(runNikto('nikto -h staging.noname-logistics.test -Plugins all').exitCode, 2);
 
 const nmap = runNmap('nmap -sV -p 22,80 staging.noname-logistics.test');
 assert.equal(nmap.exitCode, 0);
@@ -114,4 +128,4 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 53 deterministic DNS/Nmap/SQLMap/tokenizer/evidence/component checks');
+console.log('PASS: 66 deterministic DNS/web/Nmap/SQLMap/tokenizer/evidence/component checks');
