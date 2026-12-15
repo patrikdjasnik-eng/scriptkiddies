@@ -52,7 +52,7 @@ assert.equal(runNikto('nikto -h staging.noname-logistics.test -Plugins all').exi
 assert.match(output(runTestssl('testssl portal.cloudnote.test')), /TLS 1\.0 is enabled/);
 assert.match(output(runTestssl('testssl catalog.greencart.test --fast')), /TLS 1\.3/);
 assert.doesNotMatch(output(runTestssl('testssl catalog.greencart.test --fast')), /Cipher fixtures/);
-assert.match(output(runTestssl('testssl portal.cloudnote.test --warnings')), /WARNING:/);
+assert.match(output(runTestssl('testssl portal.cloudnote.test --warnings')), /TLS 1\\.0 is enabled/);
 assert.doesNotMatch(output(runTestssl('testssl portal.cloudnote.test --warnings')), /Protocols:/);
 assert.equal(runTestssl('testssl api.northstar.test').exitCode, 1);
 assert.equal(runTestssl('testssl example.com').exitCode, 2);
