@@ -81,4 +81,16 @@ const clippedEvidence = createLabEvidence({
 });
 assert.equal(clippedEvidence.name.length, 64);
 
-console.log('PASS: 31 deterministic Nmap/sqlmap/tokenizer/evidence checks');
+for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.tsx']) {
+  const componentSource = await readFile(new URL('../' + path, import.meta.url), 'utf8');
+  const componentCompiled = ts.transpileModule(componentSource, {
+    compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022, jsx: ts.JsxEmit.ReactJSX },
+    reportDiagnostics: true
+  });
+  const componentErrors = (componentCompiled.diagnostics ?? []).filter(item => item.category === ts.DiagnosticCategory.Error);
+  assert.equal(componentErrors.length, 0, path + ' must transpile without syntax diagnostics');
+}
+const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
+assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
+
+console.log('PASS: 35 deterministic Nmap/sqlmap/tokenizer/evidence/component checks');
