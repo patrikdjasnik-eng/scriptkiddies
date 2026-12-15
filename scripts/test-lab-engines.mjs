@@ -81,4 +81,4 @@ const clippedEvidence = createLabEvidence({
 });
 assert.equal(clippedEvidence.name.length, 64);
 
-console.log('PASS: 30 deterministic Nmap/sqlmap/tokenizer/evidence checks');
+console.log('PASS: 31 deterministic Nmap/sqlmap/tokenizer/evidence checks');
