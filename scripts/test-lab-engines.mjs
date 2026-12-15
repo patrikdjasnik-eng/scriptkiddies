@@ -13,7 +13,7 @@ const engineUrl = 'data:text/javascript;base64,' + Buffer.from(compiled.outputTe
 const { runNmap, runSqlmap, tokenizeLabCommand } = await import(engineUrl);
 const output = result => result.lines.map(line => line.text).join('\n');
 
-const { runDig, runGobuster, runIpconfig, runNikto, runNslookup, runTestssl, runWhois, runYara } = await import(engineUrl);
+const { runDig, runGobuster, runHashcat, runIpconfig, runJohn, runNikto, runNslookup, runTestssl, runWhois, runYara } = await import(engineUrl);
 
 assert.equal(runIpconfig('ipconfig').exitCode, 0);
 assert.match(output(runIpconfig('ipconfig')), /10\.20\.0\.15/);
@@ -65,6 +65,18 @@ assert.equal(runYara('yara lab-rules.yar /etc/passwd').exitCode, 2);
 assert.equal(runYara('yara /tmp/custom.yar logs/').exitCode, 2);
 assert.equal(runYara('yara -r lab-rules.yar logs/').exitCode, 2);
 assert.equal(runYara('yara lab-rules.yar logs/ extra').exitCode, 2);
+assert.match(output(runJohn('john --show lab-demo-hashes.txt')), /training-user-01:password/);
+assert.match(output(runJohn('john --show --format=raw-sha256 lab-demo-hashes.txt')), /raw-sha256/);
+assert.doesNotMatch(output(runJohn('john --show --format=bcrypt lab-demo-hashes.txt')), /training-user-01:password/);
+assert.equal(runJohn('john lab-demo-hashes.txt').exitCode, 2);
+assert.equal(runJohn('john --show /etc/shadow').exitCode, 2);
+assert.equal(runJohn('john --show --format=nt lab-demo-hashes.txt').exitCode, 2);
+assert.match(output(runHashcat('hashcat --show lab-demo-hashes.txt')), /training-user-01:password/);
+assert.match(output(runHashcat('hashcat --show -m 3200 lab-demo-hashes.txt')), /bcrypt/);
+assert.doesNotMatch(output(runHashcat('hashcat --show -m 3200 lab-demo-hashes.txt')), /training-user-01:password/);
+assert.equal(runHashcat('hashcat --show -m 999 lab-demo-hashes.txt').exitCode, 2);
+assert.equal(runHashcat('hashcat -a 0 lab-demo-hashes.txt').exitCode, 2);
+assert.equal(runHashcat('hashcat --show /etc/shadow').exitCode, 2);
 
 const nmap = runNmap('nmap -sV -p 22,80 staging.noname-logistics.test');
 assert.equal(nmap.exitCode, 0);
@@ -146,4 +158,4 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 79 deterministic DNS/web/TLS/YARA/Nmap/SQLMap/tokenizer/evidence/component checks');
+console.log('PASS: 91 deterministic DNS/web/TLS/YARA/password/Nmap/SQLMap/tokenizer/evidence/component checks');
