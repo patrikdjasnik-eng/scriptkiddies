@@ -215,6 +215,90 @@ export function runWhois(input: string): LabToolResult {
   ], supported);
 }
 
+export type LabDockerContainer = { id: string; image: string; name: string; status: 'running' | 'stopped'; ports: string };
+export type LabDockerAction =
+  | { type: 'run'; image: string; name: string }
+  | { type: 'start' | 'stop' | 'rm'; target: string };
+export type LabDockerResult = LabToolResult & { action?: LabDockerAction };
+
+const dockerImages = [
+  { image: 'bh-nginx:training', size: '42MB', purpose: 'Training web server' },
+  { image: 'bh-python:lab', size: '68MB', purpose: 'Python exercise runtime' },
+  { image: 'bh-analyst:latest', size: '95MB', purpose: 'Analyst workstation fixture' }
+];
+
+export function runDocker(input: string, containers: LabDockerContainer[]): LabDockerResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['ps [-a|--all]', 'images', 'run [-d|--detach] [--name NAME] IMAGE', 'start|stop|rm CONTAINER'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('docker: unterminated quoted argument.', supported);
+  if (!args.length || args[0] === '--help' || args[0] === 'help') return ok([
+    { text: 'Docker CLI · BH-LAB isolated container simulator', tone: 'good' },
+    { text: 'Usage: docker ps [-a] | images | run [--name NAME] [-d] IMAGE | start|stop|rm CONTAINER' },
+    { text: 'No daemon, image pull, host process, volume mount or host port is available.', tone: 'muted' }
+  ], supported);
+  if (args[0] === 'version' && args.length === 1) return ok([
+    { text: 'Docker CLI fixture 27.0 · BH-LAB', tone: 'good' },
+    { text: 'Engine: simulated · API: fixture-only · no Docker daemon connection.', tone: 'muted' }
+  ], supported);
+  const action = args[0];
+  if (action === 'images') {
+    if (args.length !== 1) return fail('docker images: unsupported options; only the local fixture image list is available.', supported);
+    return ok([
+      { text: 'REPOSITORY          TAG        SIZE      DESCRIPTION', tone: 'good' },
+      ...dockerImages.map(item => ({ text: item.image.padEnd(20) + item.size.padEnd(10) + item.purpose }))
+    ], supported);
+  }
+  if (action === 'ps') {
+    const all = args.length === 2 && (args[1] === '-a' || args[1] === '--all');
+    if (args.length > 1 && !all) return fail('docker ps: supported option is -a/--all only.', supported);
+    const rows = containers.filter(item => all || item.status === 'running');
+    return ok([
+      { text: 'CONTAINER ID   IMAGE                 STATUS      NAMES', tone: 'good' },
+      ...(rows.length ? rows.map(item => ({ text: item.id.padEnd(15) + item.image.padEnd(22) + item.status.padEnd(12) + item.name })) : [{ text: '(no matching containers)', tone: 'muted' as const }]),
+      { text: 'SIMULATION: container metadata only; no host processes or ports exist.', tone: 'muted' }
+    ], supported);
+  }
+  if (action === 'run') {
+    let image: string | null = null, name: string | null = null, detached = false;
+    for (let i = 1; i < args.length; i += 1) {
+      const arg = args[i];
+      if (arg === '-d' || arg === '--detach') { if (detached) return fail('docker run: duplicate detach option.', supported); detached = true; }
+      else if (arg === '--name') {
+        if (name !== null) return fail('docker run: duplicate --name option.', supported);
+        name = args[++i] ?? '';
+        if (!/^[a-zA-Z0-9][a-zA-Z0-9_.-]{0,62}$/.test(name)) return fail('docker run: --name requires a valid container name (1–63 letters, digits, dot, underscore or hyphen).', supported);
+      } else if (arg.startsWith('-')) return fail('docker run: unsupported option "' + arg + '". Host ports, volumes, privileged mode and networking are disabled.', supported);
+      else if (image) return fail('docker run: exactly one image is supported.', supported);
+      else image = arg;
+    }
+    if (!image) return fail('docker run: missing image name.', supported);
+    if (!dockerImages.some(item => item.image === image)) return fail('docker run: image "' + image + '" is not in the local fixture catalog. Use docker images.', supported);
+    if (!name) {
+      let index = 1;
+      while (containers.some(item => item.name === 'lab-' + index)) index += 1;
+      name = 'lab-' + index;
+    }
+    if (containers.some(item => item.name === name)) return fail('docker run: container name "' + name + '" is already in use.', supported);
+    return { lines: [
+      { text: 'SIMULATED CONTAINER CREATED: ' + name + ' (' + image + ')', tone: 'good' },
+      { text: detached ? 'Detached mode requested; fixture container state is running.' : 'Foreground mode represented as a running fixture; no process was attached.' },
+      { text: 'No host port is published. Only internal lab metadata is created.', tone: 'muted' }
+    ], exitCode: 0, supported, action: { type: 'run', image, name } };
+  }
+  if (action === 'start' || action === 'stop' || action === 'rm') {
+    if (args.length !== 2 || args[1].startsWith('-')) return fail('docker ' + action + ': specify exactly one container name or full ID.', supported);
+    const target = args[1];
+    const container = containers.find(item => item.id === target || item.name === target);
+    if (!container) return fail('docker ' + action + ': No such container: ' + target, supported);
+    if (action === 'start' && container.status === 'running') return fail('docker start: container is already running.', supported);
+    if (action === 'stop' && container.status === 'stopped') return fail('docker stop: container is already stopped.', supported);
+    if (action === 'rm' && container.status === 'running') return fail('docker rm: cannot remove a running container; stop it first.', supported);
+    const message = action === 'rm' ? 'Removed container ' + container.name : (action === 'start' ? 'Started ' : 'Stopped ') + container.name;
+    return { lines: [{ text: message, tone: 'good' }, { text: 'SIMULATION: only local fixture state changed.', tone: 'muted' }], exitCode: 0, supported, action: { type: action, target } };
+  }
+  return fail('docker: unsupported subcommand "' + action + '". Use docker --help.', supported);
+}
+
 type TlsFixture = { server: string; protocols: string[]; certificate: string; daysToExpiry: number; warnings: string[]; cipher: string };
 const tlsInventory: Record<string, TlsFixture> = {
   'portal.cloudnote.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.0', 'TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 21, warnings: ['TLS 1.0 is enabled (legacy protocol).', 'HTTP Strict-Transport-Security header is missing.'], cipher: 'TLS_AES_128_GCM_SHA256' },
