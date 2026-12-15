@@ -71,10 +71,12 @@ assert.doesNotMatch(output(runJohn('john --show --format=bcrypt lab-demo-hashes.
 assert.equal(runJohn('john lab-demo-hashes.txt').exitCode, 2);
 assert.equal(runJohn('john --show /etc/shadow').exitCode, 2);
 assert.equal(runJohn('john --show --format=nt lab-demo-hashes.txt').exitCode, 2);
+assert.equal(runJohn('john --show --format=raw-sha256 --format=bcrypt lab-demo-hashes.txt').exitCode, 2);
 assert.match(output(runHashcat('hashcat --show lab-demo-hashes.txt')), /training-user-01:password/);
 assert.match(output(runHashcat('hashcat --show -m 3200 lab-demo-hashes.txt')), /bcrypt/);
 assert.doesNotMatch(output(runHashcat('hashcat --show -m 3200 lab-demo-hashes.txt')), /training-user-01:password/);
 assert.equal(runHashcat('hashcat --show -m 999 lab-demo-hashes.txt').exitCode, 2);
+assert.equal(runHashcat('hashcat --show -m 1400 -m 3200 lab-demo-hashes.txt').exitCode, 2);
 assert.equal(runHashcat('hashcat -a 0 lab-demo-hashes.txt').exitCode, 2);
 assert.equal(runHashcat('hashcat --show /etc/shadow').exitCode, 2);
 const dockerRunning = [{ id: 'c12345', image: 'bh-nginx:training', name: 'web', status: 'running', ports: 'internal:80/tcp' }];
@@ -182,4 +184,4 @@ assert.ok(bountyIntegration.includes("item.source==='terminal'&&item.simulated==
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 107 deterministic DNS/web/TLS/YARA/password/Docker/Nmap/SQLMap/tokenizer/evidence/integration/component checks');
+console.log('PASS: 109 deterministic DNS/web/TLS/YARA/password/Docker/Nmap/SQLMap/tokenizer/evidence/integration/component checks');
