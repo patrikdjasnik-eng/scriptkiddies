@@ -50,6 +50,168 @@ const inventory: HostFixture[] = [
   ]}
 ];
 
+type DnsRecordType = 'A' | 'AAAA' | 'MX' | 'NS' | 'TXT' | 'CNAME';
+const dnsInventory: Record<string, Partial<Record<DnsRecordType, string[]>>> = {
+  'staging.noname-logistics.test': { A: ['10.20.0.24'], CNAME: ['noname-logistics.test'], MX: ['10 mail.noname-logistics.test'], NS: ['ns1.lab.test'], TXT: ['"v=spf1 include:mail.noname-logistics.test -all"'] },
+  'noname-logistics.test': { A: ['10.20.0.24'], MX: ['10 mail.noname-logistics.test'], NS: ['ns1.lab.test'], TXT: ['"v=spf1 include:mail.noname-logistics.test -all"'] },
+  'catalog.greencart.test': { A: ['10.20.0.41'], NS: ['ns1.lab.test'] },
+  'portal.cloudnote.test': { A: ['10.20.0.31'], NS: ['ns1.lab.test'] },
+  'api.northstar.test': { A: ['10.20.0.52'], NS: ['ns1.lab.test'] },
+  'mail.noname-logistics.test': { A: ['10.20.0.25'] },
+  'ns1.lab.test': { A: ['10.20.0.2'] }
+};
+const DNS_TYPES: DnsRecordType[] = ['A', 'AAAA', 'MX', 'NS', 'TXT', 'CNAME'];
+const DNS_RESOLVERS = new Set(['resolver.lab', '10.20.0.1']);
+
+function dnsAnswers(host: string, type: DnsRecordType): string[] {
+  return dnsInventory[host]?.[type] ?? [];
+}
+
+export function runIpconfig(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('ipconfig: unterminated quoted argument.', ['/all']);
+  if (args.some(arg => !/^\/all$/i.test(arg)) || args.length > 1) return fail('ipconfig: unsupported option. This lab build supports only ipconfig and ipconfig /all.', ['/all']);
+  const detailed = args.length === 1;
+  const lines: LabToolLine[] = [
+    { text: 'Windows IP Configuration · BH-LAB', tone: 'good' },
+    { text: 'Ethernet adapter LabNet:' },
+    { text: '   Connection-specific DNS Suffix  . : lab' },
+    { text: '   IPv4 Address. . . . . . . . . . . : 10.20.0.15' },
+    { text: '   Subnet Mask . . . . . . . . . . . : 255.255.255.0' },
+    { text: '   Default Gateway . . . . . . . . . : 10.20.0.1' }
+  ];
+  if (detailed) lines.push(
+    { text: '   Physical Address. . . . . . . . . : 02-52-48-00-00-15' },
+    { text: '   DHCP Enabled. . . . . . . . . . . : Yes' },
+    { text: '   DHCP Server . . . . . . . . . . . : 10.20.0.1' },
+    { text: '   DNS Servers . . . . . . . . . . . : 10.20.0.1' },
+    { text: '   NetBIOS over Tcpip. . . . . . . . : Disabled' }
+  );
+  lines.push({ text: 'SIMULATION: adapter data belongs to the isolated lab workstation.', tone: 'muted' });
+  return ok(lines, ['/all']);
+}
+
+export function runNslookup(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['-type=A|AAAA|MX|NS|TXT|CNAME', '<lab-host>', '[resolver.lab]'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('nslookup: unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: 'Nslookup · BH-LAB DNS fixture', tone: 'good' },
+    { text: 'Usage: nslookup [-type=TYPE] <lab-host> [resolver.lab]' },
+    { text: 'Supported types: ' + DNS_TYPES.join(', ') },
+    { text: 'Only the local resolver and fictional .test/.lab records are available.', tone: 'muted' }
+  ], supported);
+  let type: DnsRecordType = 'A';
+  const positional: string[] = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (/^-type=/i.test(arg)) {
+      const value = arg.slice(arg.indexOf('=') + 1).toUpperCase();
+      if (!DNS_TYPES.includes(value as DnsRecordType)) return fail('nslookup: unsupported record type: ' + value, supported);
+      type = value as DnsRecordType;
+    } else if (/^-type$/i.test(arg)) {
+      const value = (args[++i] ?? '').toUpperCase();
+      if (!DNS_TYPES.includes(value as DnsRecordType)) return fail('nslookup: -type requires A, AAAA, MX, NS, TXT or CNAME.', supported);
+      type = value as DnsRecordType;
+    } else if (arg.startsWith('-')) return fail('nslookup: unsupported option: ' + arg, supported);
+    else positional.push(arg);
+  }
+  if (positional.length < 1 || positional.length > 2) return fail('nslookup: specify one lab hostname and optionally resolver.lab.', supported);
+  const host = positional[0].toLowerCase().replace(/\.$/, '');
+  const resolver = positional[1] ?? 'resolver.lab';
+  if (!DNS_RESOLVERS.has(resolver.toLowerCase())) return fail('nslookup: resolver is outside the lab allowlist.', supported);
+  const answers = dnsAnswers(host, type);
+  const lines: LabToolLine[] = [
+    { text: 'Server:  ' + resolver, tone: 'muted' },
+    { text: 'Address: 10.20.0.1' },
+    { text: '' },
+    { text: 'Name:    ' + host }
+  ];
+  if (answers.length) lines.push(...answers.map(answer => ({ text: type + ':     ' + answer, tone: 'good' as const })));
+  else lines.push({ text: host in dnsInventory ? '*** No ' + type + ' records available' : '*** resolver.lab: NXDOMAIN', tone: 'warn' });
+  lines.push({ text: 'SIMULATION: local DNS fixture only; no resolver query was sent.', tone: 'muted' });
+  return { lines, exitCode: answers.length ? 0 : 1, supported };
+}
+
+export function runDig(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['@resolver.lab', '-t TYPE', '-p 53', '+short', '+noall', '+answer'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('dig: unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: 'DiG 9.x · BH-LAB DNS fixture', tone: 'good' },
+    { text: 'Usage: dig [@resolver.lab] <lab-host> [TYPE] [+short|+noall +answer]' },
+    { text: 'Types: ' + DNS_TYPES.join(', ') + ' · Port: 53 only' },
+    { text: 'Supported options: ' + supported.join(', '), tone: 'muted' }
+  ], supported);
+  let resolver = 'resolver.lab', type: DnsRecordType = 'A', short = false, noall = false, answerOnly = false;
+  const positional: string[] = [];
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg.startsWith('@')) resolver = arg.slice(1);
+    else if (/^-t$/i.test(arg)) {
+      const value = (args[++i] ?? '').toUpperCase();
+      if (!DNS_TYPES.includes(value as DnsRecordType)) return fail('dig: -t requires A, AAAA, MX, NS, TXT or CNAME.', supported);
+      type = value as DnsRecordType;
+    } else if (/^-p$/i.test(arg)) {
+      if ((args[++i] ?? '') !== '53') return fail('dig: this lab resolver supports DNS port 53 only.', supported);
+    } else if (arg === '+short') short = true;
+    else if (arg === '+noall') noall = true;
+    else if (arg === '+answer') answerOnly = true;
+    else if (arg.startsWith('+')) return fail('dig: unsupported display option: ' + arg, supported);
+    else if (arg.startsWith('-')) return fail('dig: unsupported option: ' + arg, supported);
+    else positional.push(arg);
+  }
+  if (!DNS_RESOLVERS.has(resolver.toLowerCase())) return fail('dig: resolver is outside the lab allowlist.', supported);
+  if (positional.length < 1 || positional.length > 2) return fail('dig: specify one lab hostname and optionally a record type.', supported);
+  if (positional[1]) {
+    const value = positional[1].toUpperCase();
+    if (!DNS_TYPES.includes(value as DnsRecordType)) return fail('dig: unsupported record type: ' + value, supported);
+    type = value as DnsRecordType;
+  }
+  const host = positional[0].toLowerCase().replace(/\.$/, '');
+  const answers = dnsAnswers(host, type);
+  if (short) return { lines: answers.length ? answers.map(answer => ({ text: answer, tone: 'good' as const })) : [{ text: host in dnsInventory ? '; no ' + type + ' answer' : '; NXDOMAIN', tone: 'warn' }], exitCode: answers.length ? 0 : 1, supported };
+  const lines: LabToolLine[] = [];
+  if (!noall) lines.push(
+    { text: ';; ->>HEADER<<- opcode: QUERY, status: ' + (host in dnsInventory ? (answers.length ? 'NOERROR' : 'NOERROR') : 'NXDOMAIN') + ', id: 4242' },
+    { text: ';; flags: qr rd ra; QUERY: 1, ANSWER: ' + answers.length + ', AUTHORITY: 0, ADDITIONAL: 1' },
+    { text: ';; QUESTION SECTION:' },
+    { text: ';' + host + '.\tIN\t' + type }
+  );
+  if (!noall || answerOnly) {
+    if (answers.length) lines.push({ text: ';; ANSWER SECTION:' }, ...answers.map(answer => ({ text: host + '.\t60\tIN\t' + type + '\t' + answer, tone: 'good' as const })));
+    else if (!noall) lines.push({ text: ';; no answer section', tone: 'warn' });
+  }
+  if (!noall) lines.push({ text: ';; Query time: 1 msec · SERVER: 10.20.0.1#53(resolver.lab) · WHEN: 2026-12-15 07:00:00 CET' }, { text: ';; MSG SIZE  rcvd: 92' }, { text: 'SIMULATION: deterministic DNS fixture; no packets were sent.', tone: 'muted' });
+  return { lines, exitCode: answers.length ? 0 : 1, supported };
+}
+
+export function runWhois(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['<lab-domain>'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('whois: unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: 'WHOIS · BH-LAB registry fixture', tone: 'good' },
+    { text: 'Usage: whois <lab-domain>' },
+    { text: 'Only fictional .test registry entries are available. No public WHOIS service is queried.', tone: 'muted' }
+  ], supported);
+  if (args.length !== 1 || args[0].startsWith('-')) return fail('whois: this lab build accepts one domain and no server or network options.', supported);
+  const domain = args[0].toLowerCase().replace(/\.$/, '');
+  if (!['noname-logistics.test', 'greencart.test', 'cloudnote.test', 'northstar.test'].includes(domain)) return fail('whois: domain is not present in the fictional registry fixture.', supported);
+  const registrant = domain === 'noname-logistics.test' ? 'NoName Logistics' : domain === 'greencart.test' ? 'GreenCart Training' : domain === 'cloudnote.test' ? 'CloudNote Labs' : 'Northstar Payments';
+  return ok([
+    { text: 'Domain Name: ' + domain.toUpperCase(), tone: 'good' },
+    { text: 'Registry Domain ID: RH-LAB-' + domain.split('.')[0].toUpperCase() },
+    { text: 'Registrar: RabbitHollow Training Registry' },
+    { text: 'Registrant Organization: ' + registrant + ' (fictional training data)' },
+    { text: 'Creation Date: 2024-01-15T00:00:00Z' },
+    { text: 'Registry Expiry Date: 2028-01-15T00:00:00Z' },
+    { text: 'Name Server: NS1.LAB.TEST' },
+    { text: 'Domain Status: LAB-ONLY' },
+    { text: 'NOTICE: no public WHOIS lookup was performed.', tone: 'muted' }
+  ], supported);
+}
+
 const NMAP_FLAGS = ['-sS', '-sT', '-sU', '-sV', '-O', '-Pn', '-n', '-p <ports>', '-F', '--top-ports <n>', '-T0..5', '--open', '--reason', '-v', '--version-intensity 0..9', '--help', '-V'];
 
 function parsePorts(value: string): Set<number> | null {
