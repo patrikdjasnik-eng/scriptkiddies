@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
-import { runDig, runGobuster, runIpconfig, runNmap, runNikto, runNslookup, runSqlmap, runTestssl, runWhois } from './lab-tools/engines';
+import { runDig, runGobuster, runIpconfig, runNmap, runNikto, runNslookup, runSqlmap, runTestssl, runWhois, runYara } from './lab-tools/engines';
 import { createLabEvidence, readLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
@@ -518,8 +518,9 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     } else if (lower.startsWith('john ') || lower.startsWith('hashcat ')) {
       if (!lower.includes('lab-demo-hashes.txt') || !lower.includes('--show')) add({ text: 'Použij pouze syntetickou sadu: john --show lab-demo-hashes.txt nebo hashcat --show lab-demo-hashes.txt', tone: 'warn' });
       else add({ text: 'DEMO HASH AUDIT · SYNTHETIC TRAINING SET', tone: 'good' }, { text: '2 demo records · 1 marked as weak training example' }, { text: 'Výsledek je předpřipravený pro výuku. Neprobíhá útok na skutečné účty ani hash databázi.', tone: 'muted' });
-    } else if (lower.startsWith('yara ')) {
-      add({ text: 'YARA SIMULATED SCAN', tone: 'good' }, { text: 'Rule: Suspicious_Persistence_Artifact' }, { text: 'Match: logs/updater_tmp.log · training indicator only', tone: 'warn' });
+    } else if (lower === 'yara' || lower.startsWith('yara ')) {
+      const result = runYara(command);
+      add(...result.lines);
     } else if (lower.startsWith('strings ') || lower.startsWith('sha256sum ')) {
       add({ text: lower.startsWith('strings ') ? 'BH-LAB SAMPLE · benign marker · training artifact' : 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855  evidence/sample.bin', tone: 'good' });
     } else if (lower === 'cat authentication.log' || lower === 'get-content logs/authentication.log') {
