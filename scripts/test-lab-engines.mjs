@@ -39,6 +39,7 @@ assert.match(output(runGobuster('gobuster dir -u https://staging.noname-logistic
 assert.doesNotMatch(output(runGobuster('gobuster dir -u https://staging.noname-logistics.test -s 403')), /\/api\/docs/);
 assert.match(output(runGobuster('gobuster dir -u staging.noname-logistics.test -x txt')), /\/robots\.txt/);
 assert.equal(runGobuster('gobuster dir -u https://example.com').exitCode, 2);
+assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test/admin').exitCode, 2);
 assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test -w /etc/passwd').exitCode, 2);
 assert.equal(runGobuster('gobuster dir -u https://staging.noname-logistics.test -x exe').exitCode, 2);
 assert.equal(runGobuster('gobuster dns -d staging.noname-logistics.test').exitCode, 2);
@@ -129,4 +130,4 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 67 deterministic DNS/web/Nmap/SQLMap/tokenizer/evidence/component checks');
+console.log('PASS: 68 deterministic DNS/web/Nmap/SQLMap/tokenizer/evidence/component checks');
