@@ -63,7 +63,7 @@ gobuster dir -u https://staging.noname-logistics.test -s 200
 gobuster dir -u https://staging.noname-logistics.test -s 200,301,403
 ```
 
-Filtr přijímá čárkami oddělené celočíselné HTTP kódy v rozsahu 100–599. Výsledek se omezí na zadané kódy.
+Filtr přijímá čárkami oddělené celočíselné HTTP kódy v rozsahu 100–599. Výsledek se omezí na zadané kódy. Výchozí sada odpovídá běžnému profilu 200, 204, 301, 302, 307, 401 a 403.
 
 ### Přípony
 
