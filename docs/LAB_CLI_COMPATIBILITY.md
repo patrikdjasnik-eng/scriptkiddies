@@ -45,6 +45,15 @@ Výsledky pocházejí z jednoho deterministického DNS inventáře sdíleného e
 Přítomnost argumentu v --help není důkaz plné kompatibility. Před rozšířením manuálu musí být implementace, validační chování a ověřovací scénář změněny společně. Nepodporované argumenty musí zůstat explicitně odmítnuté.
 
 
+## Web reconnaissance — BH-LAB fixture enginy
+
+| Příkaz | Implementovaný rozsah | Omezení |
+|---|---|---|
+| gobuster | dir, -u, -w common.txt/web-small.txt, -x txt/php, -s status codes | Známé cesty v lokálním inventáři; žádné HTTP requesty, vlastní wordlisty, vhost/DNS režim, threads, proxy nebo output files. |
+| nikto | -h/-host, -Display 1..4 | Kurátorovaný profil hostu; bez živých sond, pluginů, tuning, auth, proxy a exportu. |
+
+Oba příkazy používají společný allowlist webových hostů a URL parser. Externí cíle, neznámé volby, nepodporované slovníky a cesty mimo kořen URL jsou odmítnuty. Výsledky jsou lokální fixture data, nikoli výsledek živého skenu. Manuál: `docs/WEB_RECON_PRACTICAL_MANUAL_CS.md`.
+
 ## Zbývající katalog — dosud bez plného compatibility auditu
 
 Následující příkazy zůstávají v dosavadních handlerech notebooku nebo používají omezené fixture výstupy. Nejsou tímto dokumentem certifikovány jako plnohodnotné reimplementace upstream nástrojů:
@@ -52,7 +61,7 @@ Následující příkazy zůstávají v dosavadních handlerech notebooku nebo p
 | Skupina | Příkazy | Další požadovaná práce |
 |---|---|---|
 | DNS / OSINT | dig, whois, nslookup, ipconfig | Samostatné parsované enginy pro A/AAAA/MX/NS/TXT/CNAME, lokální resolver, /all a fiktivní WHOIS. Bez skutečných DNS paketů nebo veřejného registru; chybí například AXFR, DNSSEC validace a plná kompatibilita upstream CLI. |
-| Web / HTTP | curl, gobuster, nikto | Sdílené HTTP request/response objekty, metody, hlavičky, cookies, status kódy, enumerace a explicitní limity. |
+| Web / HTTP | curl, gobuster, nikto | Gobuster dir a Nikto fixture enginy jsou parsované a testované; curl zatím zůstává samostatný fixture handler. Sdílené HTTP request/response objekty, cookies a sessions jsou stále nedokončené. |
 | TLS / infrastruktura | testssl, docker | Strukturované TLS findings a virtuální container lifecycle bez host Docker socketu. |
 | Detection | yara | Parser pravidel, syntetické artefakty, match metadata a false-positive scénáře. |
 | Password auditing | john, hashcat | Validace módů, formátů hashů, wordlistů a deterministické synthetic dataset výsledky. |
