@@ -12,11 +12,14 @@ GitHub-hosted Actions nesmí být jedinou cestou, jak ověřit změnu. Lokální
 - upozorní na necommitnuté změny, které mohou způsobit rozdíl mezi lokálním stavem a PR;
 - upozorní na chybějící package-lock.json;
 - nainstaluje závislosti bez změny lockfile (nebo instalaci přeskočí);
-- spustí projektový npm run build, který provádí TypeScript build, Vite build a kontrolu asset budgetu;
-- ověří vznik dist/;
+- spustí `npm run test:lab` a ověří deterministické laboratorní enginy, argumenty, chybové stavy a bezpečnostní hranice;
+- spustí projektový `npm run build`, který provádí TypeScript build, Vite build a kontrolu asset budgetu;
+- ověří vznik `dist/`;
 - vytvoří JSON report s výsledky, časem, commitem, runtime verzemi a varováními.
 
 Workflow v repozitáři používá Node.js 22. Skript proto doporučuje Node.js 22; jinou verzi zaznamená jako varování.
+
+GitHub Actions workflow je během billing blokace nastaven pouze na ruční spuštění (`workflow_dispatch`). Push do feature větví ani otevření PR proto nespouští placený GitHub-hosted runner automaticky. Po obnovení billing lze workflow ručně spustit z GitHub Actions. Povinné ověření změn mezitím provádí lokální skript; lokální výsledek není GitHub status check.
 
 ## Spuštění ve Windows PowerShellu
 
