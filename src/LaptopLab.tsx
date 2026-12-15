@@ -3,6 +3,7 @@ import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
+import { evaluateLabScope } from './security/scopeGuard';
 
 type AppId = 'system' | 'powershell' | 'editor' | 'vscode' | 'docker' | 'notes' | 'browser' | 'files' | 'knowledge' | 'monitor' | 'toolkit' | 'help' | 'search' | 'bounty' | 'shop';
 type Mission = { id: string; title: string; brief: string; target: string; reward: number; objectives: string[] };
@@ -355,6 +356,14 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
         if(!entry)add({text:(cs?'Nápověda pro příkaz nebyla nalezena: ':'No help entry found for: ')+target,tone:'warn'},{text:cs?'Použij Get-Command nebo apropos <výraz>.':'Use Get-Command or apropos <keyword>.'});
         else {const lesson=terminalLearningNotes[entry.name];add({text:entry.name+' · '+entry.category,tone:'good'},{text:cs?entry.summaryCs:entry.summaryEn},{text:(cs?'SYNTAXE: ':'USAGE: ')+entry.usage},{text:cs?'PŘEPÍNAČE A ARGUMENTY:':'OPTIONS AND ARGUMENTS:'},...entry.options.map(option=>({text:'  '+option.flag+'  —  '+(cs?option.descriptionCs:option.descriptionEn)})),{text:(cs?'PŘÍKLAD: ':'EXAMPLE: ')+entry.example},{text:cs?'PROČ TENTO PŘÍKAZ:':'WHY THIS COMMAND:'},{text:lesson?(cs?lesson.whyCs:lesson.whyEn):(cs?'Pomáhá provést: '+entry.summaryCs+' Před spuštěním si ověř vstupy a scope.':'It helps you: '+entry.summaryEn+' Verify inputs and scope before running it.')},{text:cs?'ALTERNATIVY A SOUVISEJÍCÍ POSTUPY:':'ALTERNATIVES AND RELATED WORKFLOWS:'},{text:lesson?(cs?lesson.alternativesCs:lesson.alternativesEn):(entry.aliases.length?(cs?'Alias příkazu: ':'Command alias: ')+entry.aliases.join(', '):(cs?'Pro další postup hledej související příkazy přes apropos <téma> nebo Get-Command.':'For the next step, find related commands with apropos <topic> or Get-Command.'))},{text:cs?'Poznámka: jde o referenční nápovědu simulátoru. Účinek přepínačů závisí na implementované podpoře konkrétního příkazu.':'Note: this is simulator reference help. Switch behavior depends on the implemented support for each command.',tone:'muted'},{text:cs?entry.safetyCs:entry.safetyEn,tone:'muted'});}
       }
+      return;
+    }
+    const scope = evaluateLabScope(command, mission?.target);
+    if (!scope.allowed) {
+      const detail = scope.reason === 'missing-target'
+        ? 'Příkaz musí obsahovat explicitní cíl.'
+        : 'Cíl ' + (scope.target ?? '(neznámý)') + ' není povolený v aktivní misi (' + (mission?.target ?? 'bez mise') + ').';
+      add({ text: 'SCOPE GUARD · BLOKOVÁNO', tone: 'error' }, { text: detail }, { text: 'Přepni na odpovídající misi nebo použij její fiktivní laboratorní cíl.', tone: 'muted' });
       return;
     }
     if (lower === 'code' || lower === 'code .' || lower === 'code --new-window') { openApp('vscode'); add({text:'VS Code Lab otevřen. Workspace je virtuální a lokálně uložený.',tone:'good'}); return; }
