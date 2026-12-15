@@ -52,7 +52,8 @@ const inventory: HostFixture[] = [
 
 type DnsRecordType = 'A' | 'AAAA' | 'MX' | 'NS' | 'TXT' | 'CNAME';
 const dnsInventory: Record<string, Partial<Record<DnsRecordType, string[]>>> = {
-  'staging.noname-logistics.test': { A: ['10.20.0.24'], CNAME: ['noname-logistics.test'], MX: ['10 mail.noname-logistics.test'], NS: ['ns1.lab.test'], TXT: ['"v=spf1 include:mail.noname-logistics.test -all"'] },
+  'staging.noname-logistics.test': { A: ['10.20.0.24'], MX: ['10 mail.noname-logistics.test'], NS: ['ns1.lab.test'], TXT: ['"v=spf1 include:mail.noname-logistics.test -all"'] },
+  'www.noname-logistics.test': { CNAME: ['staging.noname-logistics.test'] },
   'noname-logistics.test': { A: ['10.20.0.24'], MX: ['10 mail.noname-logistics.test'], NS: ['ns1.lab.test'], TXT: ['"v=spf1 include:mail.noname-logistics.test -all"'] },
   'catalog.greencart.test': { A: ['10.20.0.41'], NS: ['ns1.lab.test'] },
   'portal.cloudnote.test': { A: ['10.20.0.31'], NS: ['ns1.lab.test'] },
@@ -118,6 +119,8 @@ export function runNslookup(input: string): LabToolResult {
   }
   if (positional.length < 1 || positional.length > 2) return fail('nslookup: specify one lab hostname and optionally resolver.lab.', supported);
   const host = positional[0].toLowerCase().replace(/\.$/, '');
+  if (!host.endsWith('.test') && !host.endsWith('.lab')) return fail('dig: external hostnames are blocked; use a fictional .test or .lab target.', supported);
+  if (!host.endsWith('.test') && !host.endsWith('.lab')) return fail('nslookup: external hostnames are blocked; use a fictional .test or .lab target.', supported);
   const resolver = positional[1] ?? 'resolver.lab';
   if (!DNS_RESOLVERS.has(resolver.toLowerCase())) return fail('nslookup: resolver is outside the lab allowlist.', supported);
   const answers = dnsAnswers(host, type);
