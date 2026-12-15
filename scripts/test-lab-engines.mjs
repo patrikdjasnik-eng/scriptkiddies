@@ -42,4 +42,43 @@ assert.equal(runSqlmap('sqlmap -u "https://example.com/item?id=1"').exitCode, 2)
 assert.equal(runSqlmap('sqlmap -u "https://catalog.greencart.test/item?id=1" --technique=Z').exitCode, 2);
 assert.deepEqual(tokenizeLabCommand('nmap -p "22, 80" host'), ['nmap', '-p', '22, 80', 'host']);
 
-console.log('PASS: 24 deterministic Nmap/sqlmap/tokenizer checks');
+const evidenceSource = await readFile(new URL('../src/lab-tools/evidence.ts', import.meta.url), 'utf8');
+const evidenceCompiled = ts.transpileModule(evidenceSource, {
+  compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2022 },
+  reportDiagnostics: true
+});
+assert.equal((evidenceCompiled.diagnostics ?? []).filter(item => item.category === ts.DiagnosticCategory.Error).length, 0);
+const evidenceUrl = 'data:text/javascript;base64,' + Buffer.from(evidenceCompiled.outputText).toString('base64');
+const { createLabEvidence, readLabEvidence, findLabEvidence } = await import(evidenceUrl);
+const memory = new Map();
+Object.defineProperty(globalThis, 'localStorage', {
+  configurable: true,
+  value: {
+    getItem: key => memory.get(key) ?? null,
+    setItem: (key, value) => memory.set(key, value),
+    removeItem: key => memory.delete(key)
+  }
+});
+const evidenceRecord = createLabEvidence({
+  name: 'recon-baseline',
+  missionId: 'recon-01',
+  target: 'staging.noname-logistics.test',
+  command: 'nmap -sV staging.noname-logistics.test',
+  output: ['80/tcp open http']
+});
+assert.equal(evidenceRecord.source, 'terminal');
+assert.equal(evidenceRecord.simulated, true);
+assert.equal(readLabEvidence().length, 1);
+assert.equal(findLabEvidence([evidenceRecord.id]).length, 1);
+memory.set('rh-lab-evidence-v1', JSON.stringify([evidenceRecord, { ...evidenceRecord, id: 'forged', simulated: false }]));
+assert.equal(readLabEvidence().length, 1);
+const clippedEvidence = createLabEvidence({
+  name: 'x'.repeat(100),
+  missionId: null,
+  target: null,
+  command: null,
+  output: []
+});
+assert.equal(clippedEvidence.name.length, 64);
+
+console.log('PASS: 30 deterministic Nmap/sqlmap/tokenizer/evidence checks');
