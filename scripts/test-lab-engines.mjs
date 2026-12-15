@@ -158,4 +158,4 @@ for (const path of ['src/BountyHub.tsx', 'src/AcademyHub.tsx', 'src/LaptopLab.ts
 const bountyCss = await readFile(new URL('../src/bounty-hub.css', import.meta.url), 'utf8');
 assert.equal((bountyCss.match(/{/g) ?? []).length, (bountyCss.match(/}/g) ?? []).length, 'BountyHub CSS braces must be balanced');
 
-console.log('PASS: 91 deterministic DNS/web/TLS/YARA/password/Nmap/SQLMap/tokenizer/evidence/component checks');
+console.log('PASS: 89 deterministic DNS/web/TLS/YARA/password/Nmap/SQLMap/tokenizer/evidence/component checks');
