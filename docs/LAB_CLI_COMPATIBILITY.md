@@ -62,7 +62,7 @@ Následující příkazy zůstávají v dosavadních handlerech notebooku nebo p
 |---|---|---|
 | DNS / OSINT | dig, whois, nslookup, ipconfig | Parsované fixture enginy jsou zapojené; zbývá rozšířit síťové události a sdílení s Packet Analyzerem. Bez skutečných DNS paketů, AXFR, DNSSEC validace a veřejného registru. Manuál: DNS_RECON_PRACTICAL_MANUAL_CS.md. |
 | Web / HTTP | curl, gobuster, nikto | Gobuster dir a Nikto mají parsované fixture enginy; curl je zatím samostatný fixture handler. Sdílené HTTP request/response objekty, cookies a sessions zůstávají nedokončené. Manuál: WEB_RECON_PRACTICAL_MANUAL_CS.md. |
-| TLS / infrastruktura | testssl, docker | Strukturované TLS findings a virtuální container lifecycle bez host Docker socketu. |
+| TLS / infrastruktura | testssl, docker | testssl má parsovaný profilový engine pro allowlistované hosty, --fast a --warnings; pouze lokální fixture bez handshake. Docker zůstává samostatný simulátor lifecycle bez host Docker socketu. Manuál: TESTSSL_PRACTICAL_MANUAL_CS.md. |
 | Detection | yara | Parser pravidel, syntetické artefakty, match metadata a false-positive scénáře. |
 | Password auditing | john, hashcat | Validace módů, formátů hashů, wordlistů a deterministické synthetic dataset výsledky. |
 | Forensics | strings, sha256sum, exiftool, volatility | Sdílený virtuální filesystem, metadata artefaktů, hashování obsahu a verifikované fixture memory/disk obrazy. |
