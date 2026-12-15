@@ -341,22 +341,23 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     if (lower.startsWith('code workspace/')) { const path=command.slice(5).replace(/\\/g,'/'); if(workspaceFiles[path]===undefined){add({text:'Soubor nenalezen: '+path,tone:'error'});return;} openWorkspaceFile(path); add({text:'Otevřen '+path,tone:'good'}); return; }
     if (lower.startsWith('docker ')) {
       const result = runDocker(command, containers);
+      const action = result.action;
       add(...result.lines);
-      if (result.action?.type === 'run') {
+      if (action?.type === 'run') {
         const item: LabContainer = {
           id: 'c' + String(Date.now()).slice(-5),
-          image: result.action.image,
-          name: result.action.name,
+          image: action.image,
+          name: action.name,
           status: 'running',
           ports: 'internal:80/tcp (not published)'
         };
         setContainers(old => [...old, item]);
-      } else if (result.action?.type === 'start') {
-        setContainers(old => old.map(item => item.id === result.action!.target || item.name === result.action!.target ? { ...item, status: 'running' } : item));
-      } else if (result.action?.type === 'stop') {
-        setContainers(old => old.map(item => item.id === result.action!.target || item.name === result.action!.target ? { ...item, status: 'stopped' } : item));
-      } else if (result.action?.type === 'rm') {
-        setContainers(old => old.filter(item => item.id !== result.action!.target && item.name !== result.action!.target));
+      } else if (action?.type === 'start') {
+        setContainers(old => old.map(item => item.id === action.target || item.name === action.target ? { ...item, status: 'running' } : item));
+      } else if (action?.type === 'stop') {
+        setContainers(old => old.map(item => item.id === action.target || item.name === action.target ? { ...item, status: 'stopped' } : item));
+      } else if (action?.type === 'rm') {
+        setContainers(old => old.filter(item => item.id !== action.target && item.name !== action.target));
       }
       openApp('docker');
       return;
