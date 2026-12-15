@@ -357,7 +357,7 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     if (lower.startsWith('remove-item workspace/')) { const path=command.slice(12).trim().replace(/\\/g,'/'); if(workspaceFiles[path]===undefined){add({text:'Soubor nenalezen: '+path,tone:'error'});return;} setWorkspaceFiles(old=>{const next={...old};delete next[path];return next;}); add({text:'Soubor odstraněn: '+path,tone:'good'}); return; }
     if (lower.startsWith('get-content workspace/') || lower.startsWith('cat workspace/')) { const path=command.replace(/^(get-content|cat)\s+/i,'').replace(/\\/g,'/'); const body=workspaceFiles[path]; add({text:body===undefined?'Soubor nenalezen: '+path:'--- '+path+' ---',tone:body===undefined?'error':'good'},{text:body??''}); return; }
     if (lower.startsWith('code workspace/')) { const path=command.slice(5).replace(/\\/g,'/'); if(workspaceFiles[path]===undefined){add({text:'Soubor nenalezen: '+path,tone:'error'});return;} openWorkspaceFile(path); add({text:'Otevřen '+path,tone:'good'}); return; }
-    if (lower.startsWith('docker ')) {
+    if (/^docker\\s+/i.test(command)) {
       const result = runDocker(command, containers);
       const action = result.action;
       add(...result.lines);
