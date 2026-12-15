@@ -296,6 +296,54 @@ export function runYara(input: string): LabToolResult {
   return { lines, exitCode: matches.length ? 0 : 1, supported };
 }
 
+type PasswordFixture = { hash: string; format: 'raw-sha256' | 'bcrypt'; plaintext: string | null; label: string };
+const passwordFixtures: PasswordFixture[] = [
+  { hash: '5e884898da28047151d0e56f8dc6292773603d0d6aabbdd62a11ef721d1542d8', format: 'raw-sha256', plaintext: 'password', label: 'training-user-01' },
+  { hash: '$2b$12$trainingFixtureHashOnly0000000000000000000000000000000000000', format: 'bcrypt', plaintext: null, label: 'training-user-02' },
+  { hash: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855', format: 'raw-sha256', plaintext: null, label: 'training-user-03' }
+];
+
+function runPasswordShow(input: string, tool: 'john' | 'hashcat'): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = tool === 'john'
+    ? ['--show', '--format=raw-sha256|bcrypt', 'lab-demo-hashes.txt']
+    : ['--show', '-m 1400|-m 3200', 'lab-demo-hashes.txt'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail(tool + ': unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: tool + ' · BH-LAB synthetic hash audit', tone: 'good' },
+    { text: tool === 'john' ? 'Usage: john --show [--format=raw-sha256|bcrypt] lab-demo-hashes.txt' : 'Usage: hashcat --show [-m 1400|-m 3200] lab-demo-hashes.txt' },
+    { text: 'Only precomputed synthetic training records are displayed; no cracking is performed.', tone: 'muted' }
+  ], supported);
+  let show = false, format: string | null = null, mode: string | null = null, file: string | null = null;
+  for (let i = 0; i < args.length; i += 1) {
+    const arg = args[i];
+    if (arg === '--show') { if (show) return fail(tool + ': duplicate --show option.', supported); show = true; }
+    else if (tool === 'john' && arg.startsWith('--format=')) format = arg.slice(9);
+    else if (tool === 'john' && arg === '--format') { format = args[++i] ?? ''; }
+    else if (tool === 'hashcat' && arg === '-m') { mode = args[++i] ?? ''; }
+    else if (arg.startsWith('-')) return fail(tool + ': unsupported option: ' + arg + '.', supported);
+    else if (file) return fail(tool + ': exactly one fixture file is supported.', supported);
+    else file = arg;
+  }
+  if (!show) return fail(tool + ': this safe lab build supports display-only mode; add --show.', supported);
+  if (file !== 'lab-demo-hashes.txt') return fail(tool + ': only lab-demo-hashes.txt is available; arbitrary paths are blocked.', supported);
+  if (tool === 'john' && format && !['raw-sha256', 'bcrypt'].includes(format)) return fail('john: unsupported fixture format "' + format + '".', supported);
+  if (tool === 'hashcat' && mode && !['1400', '3200'].includes(mode)) return fail('hashcat: unsupported fixture mode "' + mode + '". Use 1400 (SHA-256) or 3200 (bcrypt).', supported);
+  const selectedFormat = tool === 'john' ? (format === 'bcrypt' ? 'bcrypt' : format === 'raw-sha256' ? 'raw-sha256' : null) : mode === '3200' ? 'bcrypt' : mode === '1400' ? 'raw-sha256' : null;
+  const rows = passwordFixtures.filter(row => !selectedFormat || row.format === selectedFormat);
+  const lines: LabToolLine[] = [
+    { text: tool + ' · BH-LAB synthetic hash show', tone: 'good' },
+    { text: 'File: lab-demo-hashes.txt · selected records: ' + rows.length },
+    ...rows.map(row => ({ text: row.label + ':' + (row.plaintext ? row.plaintext : row.hash) + ' (' + row.format + ')' })),
+    { text: rows.filter(row => row.plaintext).length + ' precomputed training result(s) shown; ' + rows.filter(row => !row.plaintext).length + ' record(s) remain unresolved.', tone: 'muted' },
+    { text: 'SIMULATION: no hash verification, wordlist attack, GPU work or password cracking was performed.', tone: 'muted' }
+  ];
+  return ok(lines, supported);
+}
+
+export function runJohn(input: string): LabToolResult { return runPasswordShow(input, 'john'); }
+export function runHashcat(input: string): LabToolResult { return runPasswordShow(input, 'hashcat'); }
+
 type TlsProfile = { server: string; protocols: string[]; certificate: string; daysRemaining: number; ciphers: string[]; warnings: string[] };
 const tlsInventory: Record<string, TlsProfile> = {
   'staging.noname-logistics.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid', daysRemaining: 21, ciphers: ['TLS_AES_128_GCM_SHA256', 'ECDHE-RSA-AES128-GCM-SHA256'], warnings: ['Certificate renewal window is approaching (21 days).'] },
