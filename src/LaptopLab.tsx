@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import type { CSSProperties, PointerEvent as ReactPointerEvent } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
@@ -157,6 +158,17 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
   const [missionId, setMissionId] = useState<string | null>(null);
   const [activeApp, setActiveApp] = useState<AppId | null>('powershell');
   const [openApps, setOpenApps] = useState<AppId[]>(['powershell']);
+  const [windowFrame, setWindowFrame] = useState<{ x: number; y: number; maximized: boolean }>(() => {
+    try {
+      const saved = JSON.parse(localStorage.getItem('bh-os-window-frame') ?? '{}');
+      return {
+        x: Number.isFinite(saved.x) ? Math.max(-480, Math.min(480, saved.x)) : 0,
+        y: Number.isFinite(saved.y) ? Math.max(-280, Math.min(280, saved.y)) : 0,
+        maximized: saved.maximized === true,
+      };
+    } catch { return { x: 0, y: 0, maximized: false }; }
+  });
+  const windowDrag = useRef<{ pointerId: number; startX: number; startY: number; originX: number; originY: number } | null>(null);
   const [input, setInput] = useState('');
   const [commandHistory,setCommandHistory]=useState<string[]>([]);
   const [historyCursor,setHistoryCursor]=useState(-1);
@@ -230,6 +242,9 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
   useEffect(() => {
     try { localStorage.setItem('bh-lab-progress', JSON.stringify({ earnedXp, submitted, joinedPrograms })); } catch { /* Storage may be disabled; the game remains playable for this session. */ }
   }, [earnedXp, submitted, joinedPrograms]);
+  useEffect(() => {
+    try { localStorage.setItem('bh-os-window-frame', JSON.stringify(windowFrame)); } catch { /* Window layout remains available for this session. */ }
+  }, [windowFrame]);
   useEffect(()=>{try{localStorage.setItem('bh-workspace-files',JSON.stringify(workspaceFiles));}catch{/* Workspace remains available in memory. */}},[workspaceFiles]);
   useEffect(()=>{try{localStorage.setItem('bh-workspace-dirs',JSON.stringify(workspaceDirs));}catch{/* Directories remain available in memory. */}},[workspaceDirs]);
   useEffect(()=>{try{localStorage.setItem('bh-notes-draft',notesDraft);}catch{/* Notes remain available in memory. */}},[notesDraft]);
@@ -278,6 +293,23 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     setCompleted(old => old.includes(key) ? old : [...old, key]);
   };
   const add = (...items: Line[]) => setLines(old => [...old, ...items].slice(-100));
+  const handleWindowPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (window.matchMedia('(max-width: 760px)').matches || !target.closest('.desktop-window-title') || target.closest('button, input, textarea, select')) return;
+    event.preventDefault();
+    windowDrag.current = { pointerId: event.pointerId, startX: event.clientX, startY: event.clientY, originX: windowFrame.x, originY: windowFrame.y };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const handleWindowPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
+    const drag = windowDrag.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    setWindowFrame(old => ({ ...old, x: Math.max(-480, Math.min(480, drag.originX + event.clientX - drag.startX)), y: Math.max(-280, Math.min(280, drag.originY + event.clientY - drag.startY)), maximized: false }));
+  };
+  const handleWindowPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
+    if (windowDrag.current?.pointerId !== event.pointerId) return;
+    windowDrag.current = null;
+    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+  };
   const openApp = (app: AppId) => {
     if(app==='notes')setNotesDraft(notesDraft);
     if(app==='vscode')setWorkspaceDraft(workspaceFiles[activeWorkspaceFile]??'');
@@ -712,8 +744,8 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     {!mission ? <><div className="career-path-context">{careerLabels[careerPath]}</div><div className="lab-mission-select"><div className="contract-board-heading"><span>{cs?'AKTIVNÍ ZAKÁZKY':'OPEN CLIENT CONTRACTS'}</span><b>{orderedMissions.length} {cs?'DOSTUPNÝCH OPERACÍ':'AVAILABLE OPERATIONS'}</b></div>{orderedMissions.map((item, index) => { const client=missionClients[item.id]; return <button key={item.id} className="lab-contract-row" onClick={() => chooseMission(item.id)}><span className="contract-index">{String(index+1).padStart(2,'0')}</span><span className="contract-client"><b>{client.name}</b><small>{client.sector}</small></span><span className="contract-copy"><b>{item.title}</b><small>{item.brief}</small></span><span className="contract-target"><code>{item.target}</code><small>{cs?'POVOLENÝ LABORATORNÍ CÍL':'AUTHORIZED LAB TARGET'}</small></span><span className="contract-reward">+{item.reward} XP <Play size={13}/></span></button>; })}</div></> :
     <div className="laptop-shell">
       <div className="laptop-bezel"><div className="laptop-camera"/><div className="laptop-screen">
-        <div className="desktop-topbar"><button className="linux-activities" onClick={() => setStartMenuOpen(v=>!v)} aria-expanded={startMenuOpen}><Grid3X3 size={13}/> RabbitOS</button><span className="linux-host"><Monitor size={12}/> RABBITBOOK-15</span><span className="linux-clock">{new Date().toLocaleString(cs?'cs-CZ':'en-GB',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span className="linux-tray"><Wifi size={12}/><Volume2 size={12}/><BatteryFull size={13}/><i/> VM</span>{activeApp && <span className="window-actions"><button title={cs?'Minimalizovat':'Minimize'} onClick={()=>setActiveApp(null)}>—</button><button title={cs?'Zavřít aplikaci':'Close application'} onClick={()=>closeApp(activeApp)}>×</button></span>}<button className="linux-session" onClick={() => setMissionId(null)}><Power size={12}/></button></div>
-        <div className="desktop-area">
+        <div className="desktop-topbar"><button className="linux-activities" onClick={() => setStartMenuOpen(v=>!v)} aria-expanded={startMenuOpen}><Grid3X3 size={13}/> RabbitOS</button><span className="linux-host"><Monitor size={12}/> RABBITBOOK-15</span><span className="linux-clock">{new Date().toLocaleString(cs?'cs-CZ':'en-GB',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'})}</span><span className="linux-tray"><Wifi size={12}/><Volume2 size={12}/><BatteryFull size={13}/><i/> VM</span>{activeApp && <span className="window-actions"><button title={cs?'Minimalizovat':'Minimize'} onClick={()=>setActiveApp(null)}>—</button><button title={windowFrame.maximized?(cs?'Obnovit velikost':'Restore size'):(cs?'Maximalizovat':'Maximize')} aria-label={windowFrame.maximized?'Restore window':'Maximize window'} onClick={()=>setWindowFrame(old=>({...old,maximized:!old.maximized}))}>□</button><button title={cs?'Zavřít aplikaci':'Close application'} onClick={()=>closeApp(activeApp)}>×</button></span>}<button className="linux-session" onClick={() => setMissionId(null)}><Power size={12}/></button></div>
+        <div className={`desktop-area${windowFrame.maximized ? ' window-maximized' : ''}`} style={{ '--rh-window-x': `${windowFrame.x}px`, '--rh-window-y': `${windowFrame.y}px` } as CSSProperties} onPointerDown={handleWindowPointerDown} onPointerMove={handleWindowPointerMove} onPointerUp={handleWindowPointerUp} onPointerCancel={handleWindowPointerUp}>
           <div className="desktop-icons">{appDefs.filter(app=>['powershell','browser','files','vscode','docker','notes','monitor','toolkit'].includes(app.id)).map((app, index) => <button key={app.id} onClick={() => openApp(app.id)} className={activeApp === app.id ? 'selected' : ''} title={`${app.label} — otevřít`}><span className={`linux-app-icon app-icon-${index}`}><app.icon size={21}/></span><b>{app.label}</b></button>)}</div>
           {startMenuOpen && <><button className="rabbit-menu-backdrop" aria-label="Zavřít nabídku aplikací" onClick={()=>setStartMenuOpen(false)}/><section className="rabbit-start-menu"><header><div className="rabbit-user-avatar">R</div><div><b>RabbitOS</b><small>Operator workstation</small></div><span>● ONLINE</span></header><div className="rabbit-menu-body"><nav><b>APPLICATIONS</b>{[['Accessories','notes'],['Games','help'],['Graphics','monitor'],['Internet','browser'],['Office','editor'],['Other','knowledge'],['System Tools','system'],['Utilities','toolkit']].map(([label,id])=><button key={id} onClick={()=>openApp(id as AppId)}><span>▸</span>{label}</button>)}</nav><div className="rabbit-menu-shortcuts"><b>PLACES</b>{[['Home','files'],['Desktop','files'],['Documents','files'],['Downloads','files'],['Music','notes'],['Pictures','files'],['Videos','files'],['Software','shop'],['Settings','system'],['System Monitor','monitor']].map(([label,id])=><button key={label} onClick={()=>openApp(id as AppId)}><Folder size={13}/>{label}</button>)}</div></div><footer><button onClick={()=>openApp('search')}><Search size={14}/> Search applications</button><button title="Power" onClick={()=>{setStartMenuOpen(false);setMissionId(null);}}><Power size={15}/></button></footer></section></>}
           <div className="desktop-mission-widget"><div className="mission-client-line"><small>{cs?'ZAKAZATEL':'CLIENT'}</small><b>{missionClient?.name}</b><span>{missionClient?.sector}</span></div><div className="mission-contract-line"><small>{cs?'AKTIVNÍ ZAKÁZKA':'ACTIVE CONTRACT'} · {mission.id.toUpperCase()}</small><b>{mission.title}</b><code>{mission.target}</code><span>{missionClient?.contact}</span></div><div className="mission-progress"><i style={{ width: progress + '%' }}/></div><small>{objectiveIndex}/{mission.objectives.length} OBJECTIVES · {progress}%</small><button className="mission-brief-open" onClick={()=>{setUrl(missionClient?.portal ?? 'https://staging.noname-logistics.test');openApp('browser');}}>{cs?'OTEVŘÍT PORTÁL KLIENTA':'OPEN CLIENT PORTAL'}</button></div>
