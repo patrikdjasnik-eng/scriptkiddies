@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Activity, BookOpen, Bug, CheckCircle2, Code2, FileText, Folder, Globe2, HardDrive, Monitor, Network, Play, Power, Search, ShieldCheck, Terminal, Wifi, X, Volume2, BatteryFull, Grid3X3, Container, Save, FilePlus2, FolderPlus, StickyNote, Trash2, ShoppingBag, ShoppingCart, Cpu, Laptop, Package, Plus, Minus, Wrench } from 'lucide-react';
 import type { CareerPath } from './CareerSelect';
 import RabbitOSPanel from './RabbitOSPanel';
-import { runDig, runGobuster, runHashcat, runIpconfig, runJohn, runNmap, runNikto, runNslookup, runSqlmap, runTestssl, runWhois, runYara } from './lab-tools/engines';
+import { runDig, runDocker, runGobuster, runHashcat, runIpconfig, runJohn, runNmap, runNikto, runNslookup, runSqlmap, runTestssl, runWhois, runYara } from './lab-tools/engines';
 import { createLabEvidence, readLabEvidence } from './lab-tools/evidence';
 import AcademyHub from './AcademyHub';
 import BountyHub from './BountyHub';
@@ -339,10 +339,28 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     if (lower.startsWith('remove-item workspace/')) { const path=command.slice(12).trim().replace(/\\/g,'/'); if(workspaceFiles[path]===undefined){add({text:'Soubor nenalezen: '+path,tone:'error'});return;} setWorkspaceFiles(old=>{const next={...old};delete next[path];return next;}); add({text:'Soubor odstraněn: '+path,tone:'good'}); return; }
     if (lower.startsWith('get-content workspace/') || lower.startsWith('cat workspace/')) { const path=command.replace(/^(get-content|cat)\s+/i,'').replace(/\\/g,'/'); const body=workspaceFiles[path]; add({text:body===undefined?'Soubor nenalezen: '+path:'--- '+path+' ---',tone:body===undefined?'error':'good'},{text:body??''}); return; }
     if (lower.startsWith('code workspace/')) { const path=command.slice(5).replace(/\\/g,'/'); if(workspaceFiles[path]===undefined){add({text:'Soubor nenalezen: '+path,tone:'error'});return;} openWorkspaceFile(path); add({text:'Otevřen '+path,tone:'good'}); return; }
-    if (lower === 'docker ps') { openApp('docker'); const rows:Line[]=containers.length?containers.map((c):Line=>({text:c.id+' '+c.image+' '+c.status+' '+c.name+' '+c.ports})): [{text:'CONTAINER ID   IMAGE   STATUS   NAMES',tone:'muted'},{text:'(no containers)'}]; add(...rows); return; }
-    if (lower === 'docker images') { openApp('docker'); add({text:'REPOSITORY       TAG        SIZE'},{text:'bh-nginx         training   42MB'},{text:'bh-python        lab        68MB'},{text:'bh-analyst       latest     95MB'}); return; }
-    if (lower.startsWith('docker run ')) { const image=command.split(/\s+/).pop()||''; const allowed=['bh-nginx:training','bh-python:lab','bh-analyst:latest']; if(!allowed.includes(image)){add({text:'Image nenalezena. Dostupné: '+allowed.join(', '),tone:'error'});return;} const name='lab-'+(containers.length+1); const item:LabContainer={id:'c'+String(Date.now()).slice(-5),image,name,status:'running',ports:'simulated:8080->80/tcp'}; setContainers(old=>[...old,item]); openApp('docker'); add({text:'SIMULATED CONTAINER STARTED: '+name+' ('+image+')',tone:'good'},{text:'Žádný host port se neotevírá.'}); return; }
-    if (lower.startsWith('docker stop ') || lower.startsWith('docker start ') || lower.startsWith('docker rm ')) { const action=lower.split(/\s+/)[1]; const id=command.split(/\s+/).pop()||''; const match=containers.find(c=>c.id===id||c.name===id); if(!match)add({text:'Container not found: '+id,tone:'error'});else if(action==='rm'){setContainers(old=>old.filter(c=>c.id!==match.id));add({text:'Container removed: '+match.name,tone:'good'});}else{const status=action==='start'?'running':'stopped';setContainers(old=>old.map(c=>c.id===match.id?{...c,status}:c));add({text:'Container '+status+': '+match.name,tone:'good'});}openApp('docker');return; }
+    if (lower.startsWith('docker ')) {
+      const result = runDocker(command, containers);
+      add(...result.lines);
+      if (result.action?.type === 'run') {
+        const item: LabContainer = {
+          id: 'c' + String(Date.now()).slice(-5),
+          image: result.action.image,
+          name: result.action.name,
+          status: 'running',
+          ports: 'internal:80/tcp (not published)'
+        };
+        setContainers(old => [...old, item]);
+      } else if (result.action?.type === 'start') {
+        setContainers(old => old.map(item => item.id === result.action!.target || item.name === result.action!.target ? { ...item, status: 'running' } : item));
+      } else if (result.action?.type === 'stop') {
+        setContainers(old => old.map(item => item.id === result.action!.target || item.name === result.action!.target ? { ...item, status: 'stopped' } : item));
+      } else if (result.action?.type === 'rm') {
+        setContainers(old => old.filter(item => item.id !== result.action!.target && item.name !== result.action!.target));
+      }
+      openApp('docker');
+      return;
+    }
     if (lower === 'toolkit') {
       openApp('toolkit');
       add({ text: 'Otevírám katalog výukových nástrojů.', tone: 'good' }); if (mission?.id === 'wifi-07') mark(0);
