@@ -215,6 +215,52 @@ export function runWhois(input: string): LabToolResult {
   ], supported);
 }
 
+type TlsFixture = { server: string; protocols: string[]; certificate: string; daysToExpiry: number; warnings: string[]; cipher: string };
+const tlsInventory: Record<string, TlsFixture> = {
+  'portal.cloudnote.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.0', 'TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 21, warnings: ['TLS 1.0 is enabled (legacy protocol).', 'HTTP Strict-Transport-Security header is missing.'], cipher: 'TLS_AES_128_GCM_SHA256' },
+  'staging.noname-logistics.test': { server: 'nginx/1.24.0', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 48, warnings: ['Certificate renewal should be scheduled before expiry.'], cipher: 'TLS_AES_256_GCM_SHA384' },
+  'api.northstar.test': { server: 'envoy', protocols: ['TLS 1.2', 'TLS 1.3'], certificate: 'valid fixture certificate', daysToExpiry: 90, warnings: [], cipher: 'TLS_CHACHA20_POLY1305_SHA256' }
+};
+
+export function runTestssl(input: string): LabToolResult {
+  const args = tokenizeLabCommand(input).slice(1);
+  const supported = ['<lab-host>', '--fast', '--warnings'];
+  if (args.includes('__LEX_ERROR_UNCLOSED_QUOTE__')) return fail('testssl: unterminated quoted argument.', supported);
+  if (!args.length || args.includes('--help') || args.includes('-h')) return ok([
+    { text: 'testssl.sh · BH-LAB TLS fixture', tone: 'good' },
+    { text: 'Usage: testssl [--fast] [--warnings] <lab-host>' },
+    { text: 'Profiles are read from the local inventory; no TLS handshake is performed.', tone: 'muted' }
+  ], supported);
+  let fast = false, warningsOnly = false;
+  const positional: string[] = [];
+  for (const arg of args) {
+    if (arg === '--fast') fast = true;
+    else if (arg === '--warnings') warningsOnly = true;
+    else if (arg.startsWith('-')) return fail('testssl: unsupported option: ' + arg, supported);
+    else positional.push(arg);
+  }
+  if (positional.length !== 1) return fail('testssl: specify exactly one fictional lab host.', supported);
+  const target = parseLabWebTarget(positional[0]);
+  if (!target || !Object.prototype.hasOwnProperty.call(tlsInventory, target.host)) return fail('testssl: target is outside the TLS fixture allowlist.', supported);
+  const profile = tlsInventory[target.host];
+  const lines: LabToolLine[] = [
+    { text: 'testssl.sh · BH-LAB TLS configuration review', tone: 'good' },
+    { text: 'Target: ' + target.host + ' · Server fixture: ' + profile.server }
+  ];
+  if (!warningsOnly) {
+    lines.push({ text: 'Supported protocols: ' + profile.protocols.join(', ') });
+    if (!fast) lines.push(
+      { text: 'Certificate: ' + profile.certificate },
+      { text: 'Days until expiry: ' + profile.daysToExpiry },
+      { text: 'Preferred cipher fixture: ' + profile.cipher }
+    );
+  }
+  if (profile.warnings.length) lines.push({ text: 'Warnings:', tone: 'warn' }, ...profile.warnings.map(warning => ({ text: '- ' + warning, tone: 'warn' as const })));
+  else lines.push({ text: 'No warning recorded in this fixture profile.', tone: 'good' });
+  lines.push({ text: 'SIMULATION: profile data only; no TLS handshake or remote probe was performed.', tone: 'muted' });
+  return ok(lines, supported);
+}
+
 type WebFixtureFinding = { path: string; status: number; size: number; note?: string };
 const webInventory: Record<string, { server: string; paths: WebFixtureFinding[]; nikto: string[] }> = {
   'staging.noname-logistics.test': {
