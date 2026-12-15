@@ -641,3 +641,40 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Right-side taskbar status area and clock */
+.desktop-taskbar .task-system-tray {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding-left: 12px;
+  border-left: 1px solid #9fc8ee2b;
+  color: #b7cde2;
+}
+.desktop-taskbar .task-system-tray i {
+  width: 6px; height: 6px; border-radius: 50%;
+  background: var(--rh-green); box-shadow: 0 0 9px var(--rh-green);
+}
+.desktop-taskbar .task-system-clock {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+  min-width: 46px;
+  padding-left: 9px;
+  color: #eef6ff;
+  font: 700 9px var(--mono);
+  line-height: 1.15;
+}
+.desktop-taskbar .task-system-clock small {
+  color: #a4bbd2;
+  font: 7px var(--mono);
+}
+.laptop-screen { display: flex; flex-direction: column; }
+.desktop-area { flex: 1 1 auto; min-height: 0; }
+@media (max-width: 760px) {
+  .desktop-taskbar .task-system-tray { display: none; }
+  .desktop-taskbar .task-system-clock { display: none; }
+  .desktop-taskbar .task-clock { display: none; }
+}
