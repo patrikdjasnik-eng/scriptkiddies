@@ -46,7 +46,8 @@ function splitCommands(command: string): string[] {
 }
 
 function tokenize(segment: string): string[] {
-  return segment.match(/(?:[^\s"'=]+|"[^"]*"|'[^']*')+/g) ?? [];
+  const tokens = segment.match(/(?:[^\s"'=]+|"[^"]*"|'[^']*')+/g) ?? [];
+  return tokens[0] === '&' ? tokens.slice(1) : tokens;
 }
 
 function normalizeHost(value: string): string | null {
