@@ -350,7 +350,7 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
       }else if(wantsSearch){
         const term=query.toLowerCase();
         const matches=entries.filter(entry=>(entry.name+' '+entry.category+' '+entry.summaryCs+' '+entry.summaryEn+' '+entry.aliases.join(' ')).toLowerCase().includes(term));
-        add({text:(cs?'VÝSLEDKY NÁPOVĚDY PRO: ':'HELP SEARCH RESULTS FOR: ')+query,tone:'good'},...(matches.length?matches.map(entry=>({text:entry.name+' — '+(cs?entry.summaryCs:entry.summaryEn)})):[{text:cs?'Nic nenalezeno. Zkus jiné klíčové slovo.':'No matches. Try another keyword.',tone:'warn'}]));
+        add({text:(cs?'VÝSLEDKY NÁPOVĚDY PRO: ':'HELP SEARCH RESULTS FOR: ')+query,tone:'good'},...(matches.length?matches.map(entry=>({text:entry.name+' — '+(cs?entry.summaryCs:entry.summaryEn)})):[{text:cs?'Nic nenalezeno. Zkus jiné klíčové slovo.':'No matches. Try another keyword.',tone:'warn' as const}]));
       }else{
         const entry=entries.find(item=>[item.name,...item.aliases].some(name=>name.toLowerCase()===target.toLowerCase()));
         if(!entry)add({text:(cs?'Nápověda pro příkaz nebyla nalezena: ':'No help entry found for: ')+target,tone:'warn'},{text:cs?'Použij Get-Command nebo apropos <výraz>.':'Use Get-Command or apropos <keyword>.'});
