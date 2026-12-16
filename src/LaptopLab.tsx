@@ -163,8 +163,8 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
     try {
       const saved = JSON.parse(localStorage.getItem('bh-os-window-frame') ?? '{}');
       return {
-        x: Number.isFinite(saved.x) ? Math.max(-480, Math.min(480, saved.x)) : 0,
-        y: Number.isFinite(saved.y) ? Math.max(-280, Math.min(280, saved.y)) : 0,
+        x: 0,
+        y: 0,
         maximized: saved.maximized === true,
       };
     } catch { return { x: 0, y: 0, maximized: false }; }
@@ -304,7 +304,7 @@ export default function LaptopLab({ lang, careerPath='red' }: { lang: 'cs' | 'en
   const handleWindowPointerMove = (event: ReactPointerEvent<HTMLDivElement>) => {
     const drag = windowDrag.current;
     if (!drag || drag.pointerId !== event.pointerId) return;
-    setWindowFrame(old => ({ ...old, x: Math.max(-480, Math.min(480, drag.originX + event.clientX - drag.startX)), y: Math.max(-280, Math.min(280, drag.originY + event.clientY - drag.startY)), maximized: false }));
+    setWindowFrame(old => ({ ...old, x: Math.max(-80, Math.min(80, drag.originX + event.clientX - drag.startX)), y: Math.max(-80, Math.min(80, drag.originY + event.clientY - drag.startY)), maximized: false }));
   };
   const handleWindowPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (windowDrag.current?.pointerId !== event.pointerId) return;
