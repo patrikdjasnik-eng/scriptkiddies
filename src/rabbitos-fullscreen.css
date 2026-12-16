@@ -270,3 +270,20 @@
     transition-duration: .01ms !important;
   }
 }
+
+
+/* Fix: RabbitOS is a single full-width workspace, not a sidebar grid item. */
+.rabbitos-shell {
+  display: block !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+.rabbitos-shell > .rabbitos-screen {
+  display: flex !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  grid-column: 1 / -1 !important;
+}
