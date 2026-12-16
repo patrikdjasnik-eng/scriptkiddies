@@ -287,3 +287,42 @@
   max-width: none !important;
   grid-column: 1 / -1 !important;
 }
+
+
+/* Window placement safety: keep every app inside the visible desktop. */
+.rabbitos-screen .desktop-area > .desktop-window,
+.rabbitos-screen .desktop-area > .terminal-window {
+  left: 50% !important;
+  top: 50% !important;
+  width: min(860px, calc(100% - 40px)) !important;
+  min-width: min(340px, calc(100% - 24px)) !important;
+  max-width: calc(100% - 24px) !important;
+  height: min(78%, 620px);
+  min-height: min(440px, calc(100% - 24px));
+  max-height: calc(100% - 24px);
+  margin: 0 !important;
+  transform: translate(-50%, -50%) translate(var(--rh-window-x, 0px), var(--rh-window-y, 0px)) !important;
+  box-sizing: border-box;
+}
+.rabbitos-screen .desktop-area.window-maximized > .desktop-window {
+  left: 12px !important;
+  top: 12px !important;
+  width: calc(100% - 24px) !important;
+  height: calc(100% - 24px) !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: none !important;
+  max-height: none !important;
+  transform: none !important;
+}
+@media (max-width: 760px) {
+  .rabbitos-screen .desktop-area > .desktop-window,
+  .rabbitos-screen .desktop-area > .terminal-window {
+    left: auto !important;
+    top: auto !important;
+    width: 100% !important;
+    height: auto;
+    min-height: 460px;
+    transform: none !important;
+  }
+}
